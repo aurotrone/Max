@@ -1290,7 +1290,7 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
     most once per hour across processes (stamp file), and a process asks at most once per root
     it has handed a pass off for, so a fan-out of children stays cheap. A process that outlives
     the hour (the gateway) re-asks :func:`prune_scratch_dir_if_due` for every root it serves.
-    The pass itself runs in a detached child process (``max_constants_scratch_detach``): the
+    The pass itself runs in a detached child process (``scratch_retention_detach``): the
     directory is created and permissioned before this returns, no caller (the boot hook
     included) waits on the idle scan or the ``rmtree`` of a multi-GB entry, and the pass still
     finishes when the caller is a ``max`` command that exits a moment later.
@@ -1316,10 +1316,10 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
 def prune_scratch_dir(scratch: Path | None = None, max_idle_hours: float = SCRATCH_MAX_IDLE_HOURS) -> int:
     """Delete top-level scratch entries with no write anywhere in their subtree for
     *max_idle_hours*, reaping processes and git worktree registrations rooted in them
-    first (``max_constants_scratch``); return the count removed. Each removal, each
+    first (``scratch_retention``); return the count removed. Each removal, each
     kill and each entry rescued mid-prune is recorded in ``<home>/logs/scratch-prune.log``
     (*scratch* is ``<home>/cache/scratch``)."""
-    from max_constants_scratch import prune_idle_entries
+    from scratch_retention import prune_idle_entries
 
     root = scratch if scratch is not None else get_scratch_dir(prune=False)
     log_file = root.parent.parent / "logs" / "scratch-prune.log"
@@ -1350,7 +1350,7 @@ def prune_scratch_dir_if_due(scratch: Path, *, running_service: bool = False) ->
     started = False
     with contextlib.suppress(Exception):
         stamp.touch()
-        from max_constants_scratch_detach import spawn_prune
+        from scratch_retention_detach import spawn_prune
 
         spawn_prune(scratch, running_service=running_service)
         started = True

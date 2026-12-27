@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import max_constants_scratch as rules
+import scratch_retention as rules
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 # decide what the child imports; it gets the launcher's own ``sys.path`` (repo root, PM/venv
 # site-packages), not ``max_bootstrap``, whose boot hook would schedule another prune.
 _CHILD = ("import sys; sys.path[:] = sys.argv[3:]; "
-          "import max_constants_scratch_detach as d; d.run(*sys.argv[1:3])")
+          "import scratch_retention_detach as d; d.run(*sys.argv[1:3])")
 
 # Fork in a fresh interpreter; the launcher reaps only the intermediate, not the long prune.
 _TRAMPOLINE = "import os, sys\nif os.fork():\n    os._exit(0)\nos.execv(sys.argv[1], sys.argv[1:])"

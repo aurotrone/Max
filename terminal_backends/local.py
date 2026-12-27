@@ -25,7 +25,7 @@ from agent.secret_scope import current_secret_scope, current_secret_scope_home
 from agent.terminal_env_provider import HostLaunch
 from agent.turn_lineage import mark_turn_child_env
 from max_constants import get_max_home_override, get_process_max_home
-from max_constants_scratch import subtree_touched_since, written_since
+from scratch_retention import subtree_touched_since, written_since
 from terminal_backends.environment import BaseEnvironment, _SHELL_ENV_NAME_RE
 from terminal_backends.environment_output import _pipe_stdin
 from max_cli._subprocess_compat import windows_hide_flags

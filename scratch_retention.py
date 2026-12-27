@@ -21,7 +21,7 @@ import time
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-import max_constants_scratch_stuck as stuck
+import scratch_retention_stuck as stuck
 
 logger = logging.getLogger(__name__)
 
@@ -182,7 +182,7 @@ def _entry_gone(path: str, root: str) -> bool:
     return top != os.curdir and not os.path.lexists(os.path.join(root, top))
 
 
-# The ancestry of the Max command that launched a detached pass (max_constants_scratch_detach),
+# The ancestry of the Max command that launched a detached pass (scratch_retention_detach),
 # as ``(pid, create_time)`` pairs the launcher computed before it spawned the pass: the pass is
 # reparented once that command exits, so its own ancestry no longer reaches the user's shell.
 # ``None``: the launcher could not compute it, so the pass signals nothing and keeps every entry
@@ -458,7 +458,7 @@ def _prune_idle_entries(
 ) -> int:
     cutoff = time.time() - max_idle_hours * 3600
     # Entries already known to hold files this user cannot read or delete are skipped before
-    # any walk, until that is fixed (max_constants_scratch_stuck).
+    # any walk, until that is fixed (scratch_retention_stuck).
     skip_names = skip_names | stuck.load_skips(root) | {stuck.STUCK_STATE_NAME, stuck.STUCK_LOCK_NAME}
     try:
         entries = [e for e in root.iterdir() if e.name not in skip_names]
