@@ -89,3 +89,12 @@ Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
 - Wiring backlog (agli rounds, 154 files flagged): tool_plugins/hook_extensions/helpers ke engine-coupled modules abhi core loop pe wire nahi hain ("from agent import" refs) — unique capabilities (knowledge RAG/vector_db, task_scheduler, document_query, call_subordinate, chat branching/compaction plugins) core loop ke tool adapters banenge, tab ye code live hoga.
 - node_stack pass 1: reference-only dirs delete (docs 1380, CHANGELOG 224, contributing 105, examples 10, .github 272, deploy 5). src/ (31.5k) ka per-subsystem port-verification pass agli round — tabhi folder delete. skills overlap check: 45/52 skills root me nahi mile, isliye node_stack/sports/skills rakha gaya (map row COPIED -> PARTIAL fix).
 - File count: 94857 (round 5 baad) -> 91182 (-3675). Tests: sandbox ke bahar 17/17 pass (proof IMPORT-PROOF.md me).
+
+## Round 7 (backlog + delete pass + src map), 2026-12-27
+- Wiring backlog: 154 engine-importing files ka faisla BACKLOG.md me har naam ke saath — WIRE 13 (vector_db + document_query + scheduler r8; tools adapter + goal + search + notify r9; orchestrator r10), DELETE 141 (webui glue, gateway-covered channels, core-covered browser/memory/sandbox).
+- Delete pass (commit ec1deed37): hook_extensions/ poora (161), tool_plugins ke 44 glue plugins, helpers se 60 files (30 .py + 30 .dox.md). File count 91164 → 89977 (-1187). Tests 17/17. mindflow ke 2 py3.11 f-string bug fix (data_visualization.py).
+- webui/api: BACKLOG me saaf likha ki ye features Max me MISSING hain; REST API r13 (Jan 2), minimal webui uske baad.
+- node_stack/src map (commit f39ae8624): 124 top-level entries = 77 subsystem dirs + 47 loose files, src total 31562. gateway PORTED-CANDIDATE, skills/node-host/worker/daemon/templates PENDING-PORT, baaki VERIFY.
+- Skills 45/52 landing plan BACKLOG me: r8 loader (max/core/skills.py) + 5 batches 9-9 (r8-r12).
+- apps/contributors/plugin-catalog faisla BACKLOG me dates ke saath: contributors + plugin-catalog r8 delete; apps port r15+; apps/docs r13 delete.
+- File count: 91182 (round 6) → 91164 (BACKLOG commit ke waqt count drift note: repo me tracked changes ke beech) → 89977 (round 7 baad). Tests 17/17 (proof IMPORT-PROOF.md).
