@@ -1,7 +1,7 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 15:01 UTC / 2026-12-27 20:31 IST
-Git commit: 0dd3b6f6d
+Generated: 2026-12-27 15:02 UTC / 2026-12-27 20:32 IST
+Git commit: a08488cc2
 HEAD file count: **83,004**
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
@@ -24,7 +24,7 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## TEST SUITE (poori list, pytest -v)
 
-Result: **======================== 36 passed, 1 warning in 12.62s ========================**
+Result: **======================== 36 passed, 1 warning in 12.73s ========================**
 
 - tests/test_brain.py::BrainTests::test_agent_start_failure_falls_back PASSED [  2%]
 - tests/test_brain.py::BrainTests::test_agent_turn_failure_falls_back PASSED [  5%]
@@ -65,7 +65,6 @@ Result: **======================== 36 passed, 1 warning in 12.62s ==============
 
 ## SKILLS LOADER: asal code path
 
-- agent/skill_commands.py:? (get_tool_definitions - skills scan)
 - agent/skill_commands.py (module) MAX_HOME=-
 - tools/skills_sync.py:470 (atomic_write_text)
 - tools/skills_sync.py:1204 (dataclass)
