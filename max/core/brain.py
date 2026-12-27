@@ -93,7 +93,7 @@ class Brain:
         if lowered in {"/start", "hi", "hello", "hey"}:
             return "Max online. Bolo, kya karna hai?"
         if lowered == "/help":
-            return "Max commands:\n" + ("\n".join(tool_catalog()) or "(abhi koi tool nahi)")
+            return "Max commands:\n" + ("\n".join(tool_catalog(next(iter(self._agents.values()), None))) or "(abhi koi tool nahi)")
         if lowered == "/forget":
             memory.clear(message.chat_id)
             return "Is chat ki memory clear kar di."
