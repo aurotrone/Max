@@ -65,3 +65,4 @@ Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
 - subtrees delete feature-by-feature once their unique features land and tests pass
 - license audit recorded in SOURCE-RECORD.md; attributions in THIRD_PARTY_NOTICES.md
 - round 2a: max/core/brain.py wired to kunomax AIAgent (one shared agent loop); NVIDIA direct call demoted to fallback; real-test pending on studio
+- round 2a TEST PASS 2026-12-27 18:18 IST: studio pe kunomax AIAgent + NVIDIA core loop ne real jawab diya (2+2 -> '4', AGENT_ERR None); gateway restart ho gaya naye brain ke sath (pid 37971). Optional plugin deps (web tools) agli rounds me.
