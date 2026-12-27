@@ -19,6 +19,10 @@ REPO = Path(__file__).resolve().parent.parent
 def fresh_home(monkeypatch):
     home = tempfile.mkdtemp(prefix="max_tools_test_")
     monkeypatch.setenv("MAX_HOME", home)
+    # goal storage files.USER_DIR follow karta hai (usr/), MAX_HOME nahi:
+    # tests ko asli usr/ chhedne se roko
+    import helpers.files as files_mod
+    monkeypatch.setattr(files_mod, "USER_DIR", os.path.join(home, "usr"))
     yield home
 
 

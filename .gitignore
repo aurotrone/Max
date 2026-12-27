@@ -10,3 +10,6 @@ secrets/
 *.db
 node_modules/
 logs/
+
+# goal tool runtime state (test/se pe likha jata hai)
+usr/tool_plugins/_goal/goals/
