@@ -221,7 +221,7 @@ def _unsupported(kwargs: dict[str, Any], where: str) -> TypeError:
 class Agent:
 	"""agent = Agent('task'); result = await agent.run(); result.final_result()
 
-	llm: default ChatUseMe('bu-4.0'). browser: default Browser() = a Use Me Cloud browser; Browser('chromium')
+	llm: default ChatUseMe('bu-4.0'). browser: default Browser() = a browser-engine Cloud browser; Browser('chromium')
 	for a fresh local one, Browser('chrome') for the Chrome you have open. sensitive_data={'name': 'value'} (or {'https://site': {'name': 'value'}} to type it only on that
 	domain): the model types values with type_secret('name'); values become <secret:name> in cell output, checkpoints,
 	tool results, the task and the result (MIGRATING.md "Trust model" lists exactly where). Not a sandbox: model-written
@@ -230,11 +230,11 @@ class Agent:
 	(mode='default' opts out). reasoning: 'low'|'medium'|'high' for OpenAI reasoning models, the gateway, Anthropic and
 	Google (default 'medium'; on the gateway the model's own: bu-4.0 high, bu-fast medium, bu-ultrafast low, bu-smart high).
 	OpenAI-compatible chat backends (base_url servers) ignore it with a warning: pass ChatOpenAI(..., reasoning_effort=...)
-	to send reasoning_effort there. web_search: the agent gets search() (Use Me web search, billed per search to the
-	Use Me key). Off by default; True turns it on (raises without a Use Me key, or with allowed_domains,
+	to send reasoning_effort there. web_search: the agent gets search() (browser-engine web search, billed per search to the
+	browser-engine key). Off by default; True turns it on (raises without a browser-engine key, or with allowed_domains,
 	since search would reach sites the browser may not open). max_context_chars: past 75% of this many characters of
 	conversation the agent compacts its history into a summary checkpoint (default 4 per token of the model's context
-	window, as Use Me Pi; not used where the provider compacts server-side, as on OpenAI Responses and the gateway).
+	window, as browser-engine Pi; not used where the provider compacts server-side, as on OpenAI Responses and the gateway).
 	highlight_actions: an orange box shows for 1 s around what the agent clicks or types into, drawn by Chrome's DevTools
 	overlay: never in the page's DOM nor in the agent's screenshots. False turns it off. judge: after each run one more
 	request to the same llm judges it against the task: result.judgement (success, failure_reason, description,
@@ -333,7 +333,7 @@ class Agent:
 		# result.downloads[0].relative_to(workspace) raised ValueError. Default: made on first use (workspace).
 		self._workspace = Path(workspace).expanduser().absolute() if workspace else None
 		self._agent: Any = None
-		self._gateway: ChatUseMe | None = None  # set by _build when the model runs on the Use Me gateway
+		self._gateway: ChatUseMe | None = None  # set by _build when the model runs on the browser-engine gateway
 		self._preflighted = False
 		self._model: Any = None
 		self._model_name = self._model_ref = self._provider = ''
@@ -435,7 +435,7 @@ class Agent:
 		)
 
 	def _web_search(self) -> WebSearch | None:
-		"""search() with the key and host of the gateway model, else the Use Me key and the default gateway host.
+		"""search() with the key and host of the gateway model, else the browser-engine key and the default gateway host.
 		None when off (the default)."""
 		if not self.web_search:
 			return None

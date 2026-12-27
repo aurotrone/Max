@@ -1,14 +1,14 @@
 # QA methodology
 
-The full test loop, gotchas, rubric, and output format for the `qa` skill. Everything below runs through the **Use Me CLI** (the `browser-engine <<'PY' … PY` heredoc form — each call is a fresh shell, daemon auto-starts).
+The full test loop, gotchas, rubric, and output format for the `qa` skill. Everything below runs through the **browser-engine CLI** (the `browser-engine <<'PY' … PY` heredoc form — each call is a fresh shell, daemon auto-starts).
 
 ## Always test on a cloud browser (tunnel localhost)
 
-**Run every QA test on a Use Me cloud browser — never the user's local Chrome.** This is the default for *all* targets, public or local. A cloud browser is a clean, real-user environment: no logged-in sessions, no extensions, no clobbering the tab the user is working in, and it produces a `liveUrl` the user (and the report) can point to. Testing on the user's own Chrome contaminates the result with their state and is not what QA wants.
+**Run every QA test on a browser-engine cloud browser — never the user's local Chrome.** This is the default for *all* targets, public or local. A cloud browser is a clean, real-user environment: no logged-in sessions, no extensions, no clobbering the tab the user is working in, and it produces a `liveUrl` the user (and the report) can point to. Testing on the user's own Chrome contaminates the result with their state and is not what QA wants.
 
 This means a `localhost` site is **not** an exception that lets you skip the cloud browser — it's the case that *requires the tunnel*. A cloud browser lives on the public internet and cannot reach `localhost`, so you expose the dev server with a tunnel first, then point the cloud browser at the public URL. Do **not** fall back to the local daemon just because the site is local; tunnel it out.
 
-**0. Get a Use Me API key — the only credential this skill uses.** The cloud browser authenticates with the Use Me API key: `USE_ME_API_KEY` from the process env, else the key `browser-engine login` stored (`browser-engine auth status` shows which). Use *only* that key — never substitute another credential, and **never fall back to the user's local Chrome** if it's absent. Don't assume it's missing just because it isn't echoed in your shell; the authoritative test is whether a cloud browser starts (step 2's `start_remote_daemon(...)` returns a browser instead of a "Not signed in" error).
+**0. Get a browser-engine API key — the only credential this skill uses.** The cloud browser authenticates with the browser-engine API key: `USE_ME_API_KEY` from the process env, else the key `browser-engine login` stored (`browser-engine auth status` shows which). Use *only* that key — never substitute another credential, and **never fall back to the user's local Chrome** if it's absent. Don't assume it's missing just because it isn't echoed in your shell; the authoritative test is whether a cloud browser starts (step 2's `start_remote_daemon(...)` returns a browser instead of a "Not signed in" error).
 
 If no key is resolvable, do **not** proceed on local Chrome. Pick one of exactly two paths (ask the user which, if it's unclear), then make the key available and retry step 2:
 
@@ -45,7 +45,7 @@ curl -s -H "ngrok-skip-browser-warning: true" "$PUBLIC_URL" | head -c 200
 
 For a **public** target, skip the tunnel — just use the URL directly in step 2.
 
-**2. Spin up a cloud browser — with the BU proxy DISABLED — and drive the public URL.** `start_remote_daemon` creates the cloud browser and wires the daemon to `BU_NAME`; with `BH_OPEN_LIVE_URL=1` it also prints its `liveUrl` and opens it locally so the user can watch (off by default in `browser-engine`: the URL grants control of the browser). **Pass `proxyCountryCode=None`:** Use Me's default residential proxy mangles ngrok's TLS, so the cloud browser lands on `chrome-error://` / `ERR_SSL_PROTOCOL_ERROR` even though `curl` and other sites work fine. Disabling the proxy fixes it.
+**2. Spin up a cloud browser — with the BU proxy DISABLED — and drive the public URL.** `start_remote_daemon` creates the cloud browser and wires the daemon to `BU_NAME`; with `BH_OPEN_LIVE_URL=1` it also prints its `liveUrl` and opens it locally so the user can watch (off by default in `browser-engine`: the URL grants control of the browser). **Pass `proxyCountryCode=None`:** browser-engine's default residential proxy mangles ngrok's TLS, so the cloud browser lands on `chrome-error://` / `ERR_SSL_PROTOCOL_ERROR` even though `curl` and other sites work fine. Disabling the proxy fixes it.
 
 ```bash
 BH_OPEN_LIVE_URL=1 browser-engine <<'PY'

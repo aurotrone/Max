@@ -137,7 +137,7 @@ generic `image_size` / edit-endpoint payload used by Flux. The model refs are:
 - `fal/krea/v2/medium/text-to-image`
 - `fal/krea/v2/large/text-to-image`
 
-Use Medium for faster expressive illustration, anime, painting, and artistic
+browser-enginedium for faster expressive illustration, anime, painting, and artistic
 styles. Use Large for slower photoreal, raw texture, film grain, and detailed
 looks. Krea defaults to `fal.creativity: "medium"`; supported values are
 `raw`, `low`, `medium`, and `high`.

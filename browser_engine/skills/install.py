@@ -56,7 +56,7 @@ def _load_skill_text_from_package() -> str:
 def _install_browser_engine_tool() -> None:
 	uv = shutil.which('uv')
 	if not uv:
-		raise RuntimeError('Installing the Use Me skill requires `uv`. Install uv, then rerun `browser-engine skill install`.')
+		raise RuntimeError('Installing the browser-engine skill requires `uv`. Install uv, then rerun `browser-engine skill install`.')
 
 	from browser_engine.utils import get_browser_engine_version
 
@@ -85,7 +85,7 @@ def _install_browser_engine_tool() -> None:
 def _build_parser() -> argparse.ArgumentParser:
 	parser = argparse.ArgumentParser(
 		prog='browser-engine skill',
-		description='Print or install the Use Me skill.',
+		description='Print or install the browser-engine skill.',
 	)
 	subparsers = parser.add_subparsers(dest='command')
 
@@ -182,7 +182,7 @@ def handle(argv: list[str]) -> int:
 				print(f'Error: cannot write {output_path}: {exc.strerror}', file=sys.stderr)
 				failed = True
 				continue
-			print(f'Installed Use Me skill to {output_path}')
+			print(f'Installed browser-engine skill to {output_path}')
 		return 1 if failed else 0
 
 	parser.print_help()

@@ -412,7 +412,7 @@ def top(counter: Counter, n: int = MAX_KEYS) -> dict[str, int]:
 
 
 def cdp_category(hostname: str | None) -> str | None:
-	"""Where a CDP endpoint is, never its hostname: a Use Me cloud browser's hostname is its id, and that alone
+	"""Where a CDP endpoint is, never its hostname: a browser-engine cloud browser's hostname is its id, and that alone
 	drives the browser. browser-engine-cloud | localhost | private | public-other."""
 	if not hostname:
 		return None
@@ -525,7 +525,7 @@ CLOUD_METHODS = frozenset({'UseMe.setCaptchaSolverEnabled', 'UseMe.getCaptchaSol
 
 @cache
 def known_cdp_method(method: str) -> bool:
-	"""A CDP protocol method (cdp-use's generated client for the domain defines it), or Use Me cloud's own. Read
+	"""A CDP protocol method (cdp-use's generated client for the domain defines it), or browser-engine cloud's own. Read
 	from the domain's source per name, cached: importing every cdp-use client took ~50 ms."""
 	if method in CLOUD_METHODS:
 		return True

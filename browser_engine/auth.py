@@ -1,4 +1,4 @@
-"""The Use Me API key: USE_ME_API_KEY, else the key `browser-engine login` stored (browser-harness's store)."""
+"""The browser-engine API key: USE_ME_API_KEY, else the key `browser-engine login` stored (browser-harness's store)."""
 
 import os
 import re
@@ -103,8 +103,8 @@ def _login_can_block() -> bool:
 
 
 AUTO_LOGIN_TEXT = {
-	'browser': 'Use Me needs a key. Opening sign-in; approve access to continue this run.',
-	'device': 'Use Me needs a key. No browser opens here (SSH or no desktop): approve the code below on any device to continue this run.',
+	'browser': 'browser-engine needs a key. Opening sign-in; approve access to continue this run.',
+	'device': 'browser-engine needs a key. No browser opens here (SSH or no desktop): approve the code below on any device to continue this run.',
 }
 
 
@@ -164,7 +164,7 @@ def _ctrl_c_interrupts() -> Iterator[None]:
 		signal.signal(signal.SIGINT, previous)
 
 
-def clean_api_key(key: str, source: str, what: str = 'Use Me Cloud', gate: str | None = None) -> str:
+def clean_api_key(key: str, source: str, what: str = 'browser-engine Cloud', gate: str | None = None) -> str:
 	"""The key without surrounding whitespace (a trailing newline from a file or `echo`). Whitespace or a control
 	character inside it raises without the key in the message: an HTTP client would reject the header and print it."""
 	key = key.strip()
@@ -199,7 +199,7 @@ def harness_dir_setting(path: object) -> str:
 
 
 def browser_engine_api_key(
-	what: str = 'Use Me Cloud', gate: str | None = None, fallback: str | None = None, *, auto_login: bool = False
+	what: str = 'browser-engine Cloud', gate: str | None = None, fallback: str | None = None, *, auto_login: bool = False
 ) -> str:
 	"""USE_ME_API_KEY, else the key `browser-engine login` stored, else fallback (the key of a gateway model the same
 	Agent runs). gate (what needs it: default_model, gateway_model, web_search, cloud_browser) goes on the error and the
@@ -245,7 +245,7 @@ def _stored_api_key(what: str, gate: str | None) -> str:
 
 
 def cloud_error_text(status: int, detail: str) -> str:
-	"""'HTTP 401 <detail>. <hint>' for a Use Me Cloud error. The detail's own final period is dropped, and none is
+	"""'HTTP 401 <detail>. <hint>' for a browser-engine Cloud error. The detail's own final period is dropped, and none is
 	added after a detail that ends with a link: a terminal would make the period part of it."""
 	detail = detail.strip()[:500].rstrip('.')
 	end = '' if re.search(r'https?://\S+$', detail) else '.'
@@ -253,7 +253,7 @@ def cloud_error_text(status: int, detail: str) -> str:
 
 
 def cloud_error_hint(status: int, detail: str) -> str:
-	"""The fix for a Use Me Cloud error, as a sentence to append ('' when the key is not the problem)."""
+	"""The fix for a browser-engine Cloud error, as a sentence to append ('' when the key is not the problem)."""
 	if 'missing required scope' in detail:
 		hint = (
 			' Run `browser-engine login` again for a key with v4 access (older logins stored browser-only v3 keys), or '
@@ -272,7 +272,7 @@ def corrupt_store_message() -> str:
 	from browser_harness.auth import auth_path
 
 	return (
-		f'The Use Me key store {auth_path()} is corrupt (not a valid JSON object). Run `browser-engine login` to replace it '
+		f'The browser-engine key store {auth_path()} is corrupt (not a valid JSON object). Run `browser-engine login` to replace it '
 		'(the old file is kept next to it as auth.json.corrupt), or `browser-engine logout` to remove it.'
 	)
 
@@ -319,7 +319,7 @@ def harden_login_callback() -> None:
 			parsed = urllib.parse.urlparse(self.path)
 			state = urllib.parse.parse_qs(parsed.query).get('state', [None])[0]
 			if parsed.path == auth.CALLBACK_PATH and state != callback.state:
-				body = b'<html><body><h1>Not your Use Me login</h1><p>This link does not match the sign-in in progress. Nothing changed.</p></body></html>'
+				body = b'<html><body><h1>Not your browser-engine login</h1><p>This link does not match the sign-in in progress. Nothing changed.</p></body></html>'
 				self.send_response(400)
 				self.send_header('Content-Type', 'text/html; charset=utf-8')
 				self.send_header('Content-Length', str(len(body)))
@@ -411,12 +411,12 @@ def sign_in(method: str, *, open_url: bool, out) -> None:
 		start = auth.start_device_auth(open_url=False)  # opened here: not after a Ctrl-C during its request
 		if open_url:
 			_open(start.open_uri)
-		print(f'Approve Use Me access on any device: {start.open_uri} (code {start.user_code})', file=out, flush=True)
+		print(f'Approve browser-engine access on any device: {start.open_uri} (code {start.user_code})', file=out, flush=True)
 		auth.complete_device_auth(start)
 		mark_device_login()
 		return
 	start = auth.start_browser_auth(open_url=open_url)
-	print(f'Approve Use Me access: {start.auth_url}', file=out, flush=True)
+	print(f'Approve browser-engine access: {start.auth_url}', file=out, flush=True)
 	auth.complete_browser_auth(start)
 
 
@@ -430,7 +430,7 @@ def _open(url: str) -> bool:
 
 
 def login(method: str | None = None) -> None:
-	"""Sign in to Use Me Cloud from Python (a notebook cell, Colab, a script): prints a link (and a code), waits for
+	"""Sign in to browser-engine Cloud from Python (a notebook cell, Colab, a script): prints a link (and a code), waits for
 	the approval and stores the key where `browser-engine login` does; later runs in any process use it, no restart.
 	method: 'browser' | 'device'; default: a device code in a notebook, over SSH or without a display."""
 	if method not in (None, 'browser', 'device'):

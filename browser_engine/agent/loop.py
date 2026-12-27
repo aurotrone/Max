@@ -121,7 +121,7 @@ MODEL_TIMEOUT_S = 300  # bu-pi modelTimeoutMs: one model request, all its SDK at
 # all cut bu-smart turns that were still streaming and asked again; the gateway billed every cut attempt in full, and
 # cost_usd counted none of them (staging: 5 cuts, $1.84 billed, cost_usd $0.0074).
 STREAM_TIMEOUT_S = 930
-# The Use Me gateway holds credit for a call's worst case (its whole input plus max_output_tokens) before running
+# The browser-engine gateway holds credit for a call's worst case (its whole input plus max_output_tokens) before running
 # it: bu-pi's 32768 made a small balance refuse calls it could pay for. Agent turns (code, delivery) stay far below 16k;
 # one that reaches it ends as a 'length' finish, which the loop recovers from as it did at 32k.
 GATEWAY_MAX_TOKENS = 16_384
@@ -1476,7 +1476,7 @@ def build_agent(
 
 
 def gateway_charge(m: ModelResponse) -> float | None:
-	"""USD the Use Me gateway charged for this response (browser_engine.charge_usd, a decimal string)."""
+	"""USD the browser-engine gateway charged for this response (browser_engine.charge_usd, a decimal string)."""
 	return parse_usd(((m.provider_details or {}).get('browser_engine') or {}).get('charge_usd'))
 
 

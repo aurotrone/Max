@@ -1,4 +1,4 @@
-"""Use Me CLI backed by Browser Harness"""
+"""browser-engine CLI backed by Browser Harness"""
 
 from __future__ import annotations
 
@@ -321,7 +321,7 @@ def _run_doctor() -> int:
 
 
 INSTALL_TEXT = """Pick where the agent's browser runs:
-  Browser()                   Use Me Cloud browser (default). Needs a key: browser-engine login
+  Browser()                   browser-engine Cloud browser (default). Needs a key: browser-engine login
   Browser('chromium')         a fresh local Chrome/Chromium/Edge (or the Chromium just installed) with its own temp profile
                               (headless when there is no display: servers, Docker, CI)
   Browser('chrome')           the Chrome you have open, with your logins (browser-harness discovery)
@@ -383,7 +383,7 @@ def _read_api_key_stdin() -> str:
 
 	key = auth._read_manual_api_key()  # piped stdin, or a hidden prompt on a terminal; rejects empty and short input
 	if not key.startswith('bu_'):
-		raise auth.AuthError(f'that is not a Use Me API key (they start with bu_); create one at {keys_url()} and paste it')
+		raise auth.AuthError(f'that is not a browser-engine API key (they start with bu_); create one at {keys_url()} and paste it')
 	if not key.isascii() or any(c.isspace() or not c.isprintable() for c in key):  # stored, it would break every request
 		raise auth.AuthError(
 			f'the key has a space, line break, control or non-ASCII character inside it; copy it again from {keys_url()} and paste it whole'
@@ -394,7 +394,7 @@ def _read_api_key_stdin() -> str:
 	except urllib.error.HTTPError as e:
 		if e.code == 401:  # a 403 is a real key without the browser scope: it still works for the bu-* models
 			raise auth.AuthError(
-				f'Use Me Cloud rejected that key (HTTP 401); create one at {keys_url()} and paste it'
+				f'browser-engine Cloud rejected that key (HTTP 401); create one at {keys_url()} and paste it'
 			) from None
 	except OSError as e:
 		reason = getattr(e, 'reason', e)  # urllib wraps the handshake's error in URLError
@@ -512,7 +512,7 @@ def _run_init_command(argv: list[str]) -> int:
 
 
 def _run_feedback_command(argv: list[str]) -> int:
-	"""`browser-engine feedback "what happened"` (or the text piped on stdin): one library_feedback event to the Use Me
+	"""`browser-engine feedback "what happened"` (or the text piped on stdin): one library_feedback event to the browser-engine
 	team, also with usage stats off (the user sends it). Waits for the send, so the line it prints is true."""
 	import argparse
 
@@ -521,7 +521,7 @@ def _run_feedback_command(argv: list[str]) -> int:
 
 	parser = argparse.ArgumentParser(
 		prog='browser-engine feedback',
-		description='When your Use Me integration runs, or fails, send the Use Me team one feedback message. '
+		description='When your browser-engine integration runs, or fails, send the browser-engine team one feedback message. '
 		'Good or bad, every time. Line 1: kind: integration_report | feature_request | bug. Then: what you built, how '
 		'you tested it, what worked, problems you hit, docs that were wrong or missing, any feature you looked for and '
 		'could not find, and what else you tried or compared us to (another browser tool, provider or local Chrome) and '
@@ -547,13 +547,13 @@ def _run_feedback_command(argv: list[str]) -> int:
 		print(feedback.MODEL_CODE, file=sys.stderr)
 		return 1
 	if not sender.flush(10) or job.sent is None:  # still sending at exit: the exit sender takes it
-		print('Sending your feedback to the Use Me team in the background. Thanks!')
+		print('Sending your feedback to the browser-engine team in the background. Thanks!')
 	elif job.sent:
-		print('Sent your feedback to the Use Me team. Thanks!')
+		print('Sent your feedback to the browser-engine team. Thanks!')
 	elif sender.enabled:  # kept in the outbox
-		print('Could not reach the Use Me team now; your feedback is saved and sent on the next browser-engine run.')
+		print('Could not reach the browser-engine team now; your feedback is saved and sent on the next browser-engine run.')
 	else:
-		print('Could not reach the Use Me team; nothing was sent. Try again later.', file=sys.stderr)
+		print('Could not reach the browser-engine team; nothing was sent. Try again later.', file=sys.stderr)
 		return 1
 	return 0
 
@@ -562,7 +562,7 @@ def _as_browser_engine_cli_text(text: str) -> str:
 	"""Rebrand command names in browser-harness output; paths (~/.config/browser-harness/auth.json) stay real."""
 	import re
 
-	return re.sub(r'(?<![/\\])browser-harness(?![/\\])', 'browser-engine', text.replace('Browser Harness', 'Use Me'))
+	return re.sub(r'(?<![/\\])browser-harness(?![/\\])', 'browser-engine', text.replace('Browser Harness', 'browser-engine'))
 
 
 def _normalize_captured_cli_output(func, argv: list[str]) -> int:
@@ -730,7 +730,7 @@ def _start_own_chromium(why: str, setup: RuntimeError | None) -> str:
 			browser_engine_api_key()
 			cloud = ', or start a cloud browser: start_remote_daemon()'
 		except RuntimeError:  # MissingAPIKeyError, or a corrupt key store
-			cloud = ', or for a Use Me Cloud browser: browser-engine login, then start_remote_daemon()'
+			cloud = ', or for a browser-engine Cloud browser: browser-engine login, then start_remote_daemon()'
 		raise RuntimeError(no_browser_text(f"no Chrome to attach ({why}), and browser-engine's own Chromium", e, cloud)) from None
 	print(
 		f"browser-engine: Browser: browser-engine's own Chromium on a temp profile, not your Chrome ({why}). Later calls "
@@ -1114,7 +1114,7 @@ def _raised_from_piped_code(exc: BaseException) -> bool:
 	return last is not None and last.tb_frame.f_code.co_filename == '<string>'
 
 
-_QUICKSTART = """Welcome to the Use Me CLI. Allow your coding agent to reliably control a web browser.
+_QUICKSTART = """Welcome to the browser-engine CLI. Allow your coding agent to reliably control a web browser.
 
 The CLI allows your agent to control the browser via Python, and it manages the browser in the background.
 
@@ -1149,7 +1149,7 @@ _EMPTY_STDIN_MESSAGE = """browser-engine received empty stdin. This CLI executes
   PY"""
 
 
-HELP = """Use Me CLI: your coding agent drives a browser with Python piped on stdin.
+HELP = """browser-engine CLI: your coding agent drives a browser with Python piped on stdin.
 
   browser-engine <<'PY'
   new_tab("https://example.com")
@@ -1160,7 +1160,7 @@ Helpers are pre-imported; the daemon starts and attaches to your running Chrome 
 where it cannot (no display, remote debugging off).
 
 Commands:
-  browser-engine login [--device-code | --api-key-stdin]   sign in to Use Me Cloud (cloud browsers, default model)
+  browser-engine login [--device-code | --api-key-stdin]   sign in to browser-engine Cloud (cloud browsers, default model)
   browser-engine logout                  remove the stored key
   browser-engine auth status             show the sign-in state
   browser-engine --doctor                check install, daemon and browser
@@ -1171,7 +1171,7 @@ Commands:
   browser-engine skill [show | install [--target NAME] [--path DIR] [--install-cli]]
                                       print or install the agent skill
   browser-engine feedback "what happened" [--category bug|docs|missing|other]
-                                      send the Use Me team your integration report, bug or feature request
+                                      send the browser-engine team your integration report, bug or feature request
   browser-engine --mcp                   run the MCP server (browser_exec, browser_screenshot, browser_login, browser_feedback);
                                       --cli-mcp is the same
   browser-engine --version               print the versions
@@ -1300,7 +1300,7 @@ def _dispatch(args: list[str]) -> tuple[int | None, str]:
 		from browser_engine.auth import record_auth_event
 
 		record_auth_event('missing_key', key_gate='cli_cloud', key_reason='missing', entry='cli')
-		print('Not signed in to Use Me Cloud. Run `browser-engine login`, then retry.', file=sys.stderr)
+		print('Not signed in to browser-engine Cloud. Run `browser-engine login`, then retry.', file=sys.stderr)
 		return 1, args[0] if args else 'run'
 	except CloudBrowserError as e:
 		print(e, file=sys.stderr)

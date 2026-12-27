@@ -1,4 +1,4 @@
-"""Run the Use Me CLI with ``python -m browser_engine``."""
+"""Run the browser-engine CLI with ``python -m browser_engine``."""
 
 import sys
 

@@ -96,7 +96,7 @@ uv run --with ruamel.yaml scripts/check_doc_links.py
 npm run typecheck
 ```
 
-CI also lints diagrams with `ascii-guard`. Use Mermaid fences or plain lists and
+CI also lints diagrams with `ascii-guard`. browser-enginermaid fences or plain lists and
 tables instead of ASCII box diagrams.
 
 ## Search verification

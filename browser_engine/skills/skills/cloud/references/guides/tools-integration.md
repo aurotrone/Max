@@ -48,7 +48,7 @@ Your agent already has tools (search, code execution, file I/O, etc.) and its ow
 uv pip install 'browser-engine[cli]'
 ```
 
-For Use Me Cloud, authenticate once and start a named remote browser:
+For browser-engine Cloud, authenticate once and start a named remote browser:
 
 ```bash
 browser-engine auth login

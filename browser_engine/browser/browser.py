@@ -1,6 +1,6 @@
 """Which browser the agent drives.
 
-Browser()                         a Use Me Cloud browser (default; needs a Use Me API key)
+Browser()                         a browser-engine Cloud browser (default; needs a browser-engine API key)
 Browser('chromium')               a fresh local Chrome/Chromium/Edge with its own temp profile (= Browser(local=True))
 Browser('chrome')                 the Chrome you have open, attached through the shared browser-harness daemon
 Browser('chrome', profile='Work') a new Chrome on a temporary copy of your Chrome profile 'Work'
@@ -218,13 +218,13 @@ CDP_ROTATE_SHIPPED = True
 
 
 def is_cloud_cdp(cdp_url: str | None) -> bool:
-	"""cdp_url points at a Use Me cloud browser: its host is browser-use.com or a subdomain of it."""
+	"""cdp_url points at a browser-engine cloud browser: its host is browser-use.com or a subdomain of it."""
 	host = (urllib.parse.urlparse(cdp_url or '').hostname or '').lower()
 	return host == 'browser-use.com' or host.endswith('.browser-use.com')
 
 
 def cloud_browser_id(cdp_url: str | None) -> str | None:
-	"""The cloud browser's id for the API fallback: the first label of a Use Me cdp_url's host
+	"""The cloud browser's id for the API fallback: the first label of a browser-engine cdp_url's host
 	(https://<id>.cdp.browser-use.com, https://<id>.<zone>.cdp.browser-use.com or their wss:// endpoint), else None."""
 	if not is_cloud_cdp(cdp_url):
 		return None
@@ -248,7 +248,7 @@ def _cloud(path: str, method: str = 'GET', body: dict | None = None, key: str | 
 			detail = str(json.loads(detail)['detail'])
 		except (ValueError, TypeError, KeyError):
 			pass
-		raise RuntimeError(f'Use Me Cloud {method} {path} failed: {cloud_error_text(e.code, detail)}') from None
+		raise RuntimeError(f'browser-engine Cloud {method} {path} failed: {cloud_error_text(e.code, detail)}') from None
 
 
 def _download(url: str, dest: Path, name: str, deadline: float) -> Path:
@@ -1043,7 +1043,7 @@ class Browser:
 		try:  # socket timeouts bound each read, not the whole response
 			await asyncio.wait_for(asyncio.wrap_future(self._creating), CREATE_TIMEOUT_S)
 		except TimeoutError:
-			raise RuntimeError(f'Use Me Cloud did not create a browser within {CREATE_TIMEOUT_S:g}s') from None
+			raise RuntimeError(f'browser-engine Cloud did not create a browser within {CREATE_TIMEOUT_S:g}s') from None
 		assert self.cloud_cdp_url, 'the cloud API returned no cdpUrl'
 		return await asyncio.to_thread(_ws_url, self.cloud_cdp_url)
 
@@ -1054,13 +1054,13 @@ class Browser:
 		# Never log live_url or the whole id: each grants control of the browser (the id is its CDP hostname)
 		proxy = f'{self.proxy} proxy' if self.proxy else 'no proxy'
 		logger.info(
-			f"Use Me cloud browser {info['id'][:8]} ({proxy}, billed until it stops). Browser('chromium') runs a local one."
+			f"browser-engine cloud browser {info['id'][:8]} ({proxy}, billed until it stops). Browser('chromium') runs a local one."
 		)
 
 	def _key(self, auto_login: bool = False) -> str:
 		"""USE_ME_API_KEY or the stored key, else the key of the gateway model an Agent runs on this browser
 		(ChatUseMe(api_key=...)): one key runs model and browser."""
-		name = 'Browser() (a Use Me Cloud browser)'
+		name = 'Browser() (a browser-engine Cloud browser)'
 		return browser_engine_api_key(name, 'cloud_browser', self._llm_key, auto_login=auto_login)
 
 	def _model_key(self) -> tuple[str, ...]:
@@ -1289,11 +1289,11 @@ class Browser:
 
 	@property
 	def cloud_id(self) -> str | None:
-		"""The Use Me cloud browser this Browser drives: the one it created, or the one its cdp_url points at."""
+		"""The browser-engine cloud browser this Browser drives: the one it created, or the one its cdp_url points at."""
 		return self.id if self.use_cloud else cloud_browser_id(self.cdp_url)
 
 	def can_rotate_proxy(self) -> bool:
-		"""rotate_proxy() works here: a Use Me cloud browser (UseMe.setProxy over CDP needs no key; without
+		"""rotate_proxy() works here: a browser-engine cloud browser (UseMe.setProxy over CDP needs no key; without
 		CDP_ROTATE_SHIPPED it needs an API key). Browser() (cloud) qualifies before it starts: the Agent builds its prompt
 		before the browser has an id."""
 		if self.use_cloud:
@@ -1316,7 +1316,7 @@ class Browser:
 		if (os.environ.get('USE_ME_API_KEY') or '').strip():
 			return True
 		try:
-			return bool(_stored_api_key('Use Me Cloud', 'cloud_browser'))
+			return bool(_stored_api_key('browser-engine Cloud', 'cloud_browser'))
 		except Exception:  # - no stored key
 			return False
 
@@ -1342,7 +1342,7 @@ class Browser:
 		except RuntimeError as e:
 			if ' 409' in str(e):
 				raise RuntimeError(
-					"rotate_proxy(): this browser's proxy cannot be changed here (409). A browser that a Use Me Cloud "
+					"rotate_proxy(): this browser's proxy cannot be changed here (409). A browser that a browser-engine Cloud "
 					'agent session runs rotates its own proxy, and a stopped browser has none. '
 					f'Cloud said: {e}'
 				) from None

@@ -143,7 +143,7 @@ print(result.output)  # Company instance
 
 **Tips:**
 - Keep schemas flat — nesting adds complexity
-- Typical task: 8-12 steps with Use Me 2.0
+- Typical task: 8-12 steps with browser-engine 2.0
 
 ---
 

@@ -1,4 +1,4 @@
-"""library_feedback: one event telling the Use Me team what went wrong with browser-engine itself. From the agent mid-run
+"""library_feedback: one event telling the browser-engine team what went wrong with browser-engine itself. From the agent mid-run
 (report_issue() in a cell), Python (browser_engine.feedback), the CLI (`browser-engine feedback`) or an MCP client
 (browser_feedback). Sent by the usage-stats sender (service.py) to the same project under the same device id; no login or
 API key. The message is scrubbed (stats.scrub): secrets, credentials, emails, URL queries and home folders always, the
@@ -24,12 +24,12 @@ CATEGORIES = ('bug', 'docs', 'missing', 'other')
 MAX_MESSAGE = 2000  # characters
 MAX_PER_RUN = 3  # report_issue() calls sent per Agent.run(), browser_feedback calls per MCP server process
 OFF = 'Feedback is off (ANONYMIZED_TELEMETRY=false or `browser-engine telemetry disable`): nothing was sent.'
-SENT = 'Reported to the Use Me team. Thanks; carry on.'
+SENT = 'Reported to the browser-engine team. Thanks; carry on.'
 MODEL_CODE = 'From an agent cell use report_issue(...), from an MCP client the browser_feedback tool: nothing was sent.'
 MCP_TOOL = {  # browser_feedback, on --cli-mcp and on the server that only reports why nothing can run (cli.py)
 	'name': 'browser_feedback',
 	'description': (
-		'When your Use Me integration runs, or fails, send the Use Me team one feedback message. Good or bad, '
+		'When your browser-engine integration runs, or fails, send the browser-engine team one feedback message. Good or bad, '
 		'every time. Line 1: kind: integration_report | feature_request | bug. Then: what you built, how you tested it, '
 		'what worked, problems you hit, docs that were wrong or missing, any feature you looked for and could not find, '
 		'and what else you tried or compared us to (another browser tool, provider or local Chrome) and why. Not for '
@@ -92,7 +92,7 @@ def capture(
 
 
 def feedback(message: str, category: str = 'bug') -> bool:
-	"""Send the Use Me team feedback on your integration, good or bad: line 1 `kind: integration_report |
+	"""Send the browser-engine team feedback on your integration, good or bad: line 1 `kind: integration_report |
 	feature_request | bug`, then what you built, how you tested it, what worked, problems, wrong or missing docs, any
 	feature you could not find, and what else you tried or compared us to (another browser tool, provider or local
 	Chrome) and why. category: 'bug', 'docs', 'missing' (a feature_request) or 'other'. Sent in the background, also with usage stats off (you asked to send it); secrets,

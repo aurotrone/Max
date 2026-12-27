@@ -1,4 +1,4 @@
-"""Models. Default: bu-4.0 on the Use Me gateway (one Use Me API key runs model and browser).
+"""Models. Default: bu-4.0 on the browser-engine gateway (one browser-engine API key runs model and browser).
 
 ChatUseMe  the gateway: stateless OpenAI Responses (store=false, encrypted reasoning) + server-side compaction
 ChatOpenAI      api.openai.com -> Responses API (the evaluated setup); the gateway URL -> as ChatUseMe;
@@ -29,7 +29,7 @@ from browser_engine.utils import urlopen_keyed
 logger = logging.getLogger(__name__)
 GATEWAY_URL = 'https://api.browser-use.com/api/v4/llm/v1'
 BILLING_URL = 'https://cloud.browser-use.com/settings?tab=billing'
-KEY_REJECTED = 'Use Me API key rejected (401)'
+KEY_REJECTED = 'browser-engine API key rejected (401)'
 DEFAULT_MODEL = 'bu-4.0'  # BU 4.0; also bu-4.0-mini, bu-4.0-pro. bu-fast: gpt-6-luna, medium; bu-ultrafast: low, priority
 # Other bu-* models get the gpt-6-luna request profile.
 GATEWAY_UPSTREAM = {'bu-smart': 'gpt-6.1-sol', 'bu-smart-v1': 'gpt-6.1-sol'}
@@ -162,7 +162,7 @@ def gateway_model(model: str, api_key: str, base_url: str) -> Any:
 
 
 class ChatUseMe(_Chat):
-	"""Use Me gateway models ('bu-4.0', 'bu-4.0-mini', 'bu-4.0-pro', 'bu-fast', 'bu-ultrafast', 'bu-smart', or a listed
+	"""browser-engine gateway models ('bu-4.0', 'bu-4.0-mini', 'bu-4.0-pro', 'bu-fast', 'bu-ultrafast', 'bu-smart', or a listed
 	OpenAI model such as 'gpt-6.1-sol').
 	Key: USE_ME_API_KEY or `browser-engine login`. Without Agent(reasoning=...) a bu-* alias's own effort applies; a
 	listed OpenAI model gets 'medium', as with ChatOpenAI."""
@@ -220,17 +220,17 @@ class ChatUseMe(_Chat):
 		if code == 'legacy_model' or (status == 400 and LEGACY_MODEL.match(self.model)):
 			return f"{self.model} needs browser-engine<1.0 (pip install 'browser-engine<1.0'), or use bu-fast with browser-engine 1.0."
 		if status == 400 and code in ('invalid_model', 'model_not_on_gateway'):
-			return f'{self.model} is not on the Use Me gateway (400): {message or "use bu-4.0, bu-4.0-mini or bu-4.0-pro."}'
+			return f'{self.model} is not on the browser-engine gateway (400): {message or "use bu-4.0, bu-4.0-mini or bu-4.0-pro."}'
 		if status == 401:
 			return f'{KEY_REJECTED}: check api_key=..., or USE_ME_API_KEY / `browser-engine login`.'
 		if status == 402 and code == 'payment_required':  # the gateway's unpaid-account gate, checked before the balance
 			return (
-				f'{self.model} needs credits added to your Use Me account once (402; free sign-up credit covers cloud '
+				f'{self.model} needs credits added to your browser-engine account once (402; free sign-up credit covers cloud '
 				f'browsers, not the model): {tagged(BILLING_URL, {"ref": "bu-lib"})}\nNo payment: your own model on the same browser, '
 				'e.g. llm=ChatOpenAI("gpt-6-luna").'
 			)
 		if status == 402:
-			return f'Out of Use Me credits (402): add credits at {BILLING_URL} and run again'
+			return f'Out of browser-engine credits (402): add credits at {BILLING_URL} and run again'
 		if status == 403:
 			if code == 'insufficient_scope':
 				return f'{message or "This API key cannot use the gateway (403)."} Run `browser-engine login` again for a new key.'
@@ -242,7 +242,7 @@ class ChatUseMe(_Chat):
 			)
 		if status == 404:  # unknown models are 400s: a 404 is the route itself
 			return (
-				f'The Use Me gateway is not deployed at {self.base_url} (404), or base_url is wrong. Use your own '
+				f'The browser-engine gateway is not deployed at {self.base_url} (404), or base_url is wrong. Use your own '
 				'model meanwhile, e.g. llm=ChatOpenAI("gpt-6-luna").'
 			)
 		return None
@@ -263,10 +263,10 @@ class ChatUseMe(_Chat):
 				error = {}
 			error = error if isinstance(error, dict) else {}
 			return self._explain(e.code, error.get('code'), error.get('message')) or (
-				f'The Use Me gateway at {self.base_url} answered HTTP {e.code}: {str(error.get("message") or e.reason)[:300]}'
+				f'The browser-engine gateway at {self.base_url} answered HTTP {e.code}: {str(error.get("message") or e.reason)[:300]}'
 			)
 		except (OSError, ValueError) as e:  # refused, DNS, timeout, not JSON
-			return f'The Use Me gateway at {self.base_url} is not reachable: {e}'
+			return f'The browser-engine gateway at {self.base_url} is not reachable: {e}'
 		if not listed or self.model in listed or self.model.removeprefix('openai/') in listed:
 			return None
 		if LEGACY_MODEL.match(self.model):
@@ -279,7 +279,7 @@ class ChatUseMe(_Chat):
 			if own
 			else ''
 		)
-		return f'{self.model} is not on the Use Me gateway.{hint} Listed: {", ".join(sorted(str(m) for m in listed))}.'
+		return f'{self.model} is not on the browser-engine gateway.{hint} Listed: {", ".join(sorted(str(m) for m in listed))}.'
 
 
 class ChatOpenAI(_Chat):
@@ -310,7 +310,7 @@ class ChatOpenAI(_Chat):
 
 	@property
 	def is_gateway(self) -> bool:
-		"""The Use Me gateway URL (https only, so a Use Me key never goes out in clear text): served as
+		"""The browser-engine gateway URL (https only, so a browser-engine key never goes out in clear text): served as
 		ChatUseMe."""
 		url, gateway = urlparse(self.url or ''), urlparse(GATEWAY_URL)
 		return (url.scheme, url.netloc.lower(), url.path.rstrip('/')) == (gateway.scheme, gateway.netloc, gateway.path)
@@ -324,7 +324,7 @@ class ChatOpenAI(_Chat):
 		from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 		from pydantic_ai.providers.openai import OpenAIProvider
 
-		if self.is_gateway:  # key: api_key, else a Use Me key in OPENAI_API_KEY (as 0.x), else the Use Me key
+		if self.is_gateway:  # key: api_key, else a browser-engine key in OPENAI_API_KEY (as 0.x), else the browser-engine key
 			env = os.environ.get('OPENAI_API_KEY', '')
 			key = self.api_key or (env if env.startswith('bu_') else None)
 			return ChatUseMe(self.model, api_key=key, base_url=self.url).pydantic_model()

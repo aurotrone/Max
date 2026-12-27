@@ -4,7 +4,7 @@ Rule (Aarav, 2026-12-27): har feature source agents ke code se aayega, scratch n
 Har row ka status: TODO -> PORTED (source path ke saath) -> TESTED.
 Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD neeche note).
 
-## 1) max (github.com/aurotrone/max @ 5b6a99a7, Python, MIT) — CORE donor
+## 1) kunomax (github.com/aurotrone/kunomax @ 5b6a99a7, Python, MIT) — CORE donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | Agent runtime (chat loop, agent init, memory-provider hooks) | max_agent/agent/* | max/agent/ | COPIED |
@@ -30,7 +30,7 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | 55 skills | skills/* | max/skills/ | COPIED |
 | Apps (mobile/desktop) | apps/* | reference | COPIED |
 
-## 3) agent_hub (github.com/aurotrone/agent_hub @ 8a1e02c, Python, MIT) — PLUGINS donor
+## 3) kun-zero (github.com/aurotrone/kun-zero @ 8a1e02c, Python, MIT) — PLUGINS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | 50 plugins | plugins/* | max/plugins/ | COPIED |
@@ -38,13 +38,13 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | 19 tools | tools/* | max/tools/ | COPIED |
 | Webui + api | webui/, api/ | reference (Max apna webui banayega) | COPIED |
 
-## 4) browser_engine (github.com/aurotrone/browser_engine @ 27d8580, Python, MIT) — BROWSER donor
+## 4) use-me (github.com/aurotrone/use-me @ 27d8580, Python, MIT) — BROWSER donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | 47 browser modules (full engine) | use_me/* | max/browser_engine/ | COPIED |
 | 6 skills | skills/* | max/skills/ | COPIED |
 
-## 5) max (github.com/aurotrone/max @ 3e53ff6, Python, MIT) — FLOWS donor
+## 5) auro-mind (github.com/aurotrone/auro-mind @ 3e53ff6, Python, MIT) — FLOWS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | Flow engine (planning + execution flows) | app/flow/* | max/flows/ | COPIED |
@@ -71,3 +71,11 @@ Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
 - round 5 / crate 1 (auro-mind -> mindflow), 2026-12-27: app/ package repo root pe `mindflow` bana (flow engine, sandbox, A2A protocol, MCP tools, prompts), entry scripts (main.py, run_flow.py, run_mcp.py, run_mcp_server.py, sandbox_main.py), config/ examples, requirements.txt, LICENSE (MIT manna_and_poem) sab andar. mind/ folder poora delete (crate gone, attribution LICENSE ke saath). Compat fixes: config loader ab PROJECT_ROOT + package-relative dono dekhta hai; DaytonaSettings.daytona_api_key default "" (bina daytona section config construct ho sake). Tests tests/mindflow me; pins (pydantic 2.10.6, mcp 1.5.0) follow. Test result: root suite 11/11 pass; mindflow suite 4 pass, baaki sandbox/docker tests is machine pe Docker daemon ke bina fail (env-limited, Docker wale host pe chalega). Dedupe baaki (agli rounds): mindflow llm.py ka apna LLM path core providers me fold karna hai.
 - round 5 / crate 2 (use-me -> browser_engine), 2026-12-27: package pehle se hi repo root pe root-level package hai (import browser_engine OK, syntax check 0 bad). Consolidation: source-named skill folders skills/use-me + skills/skills/use-me ko skills/browser-engine me rename kiya (m363: koi source-named folder nahi). mindflow ka [mcp] server_reference app.mcp.server -> mindflow.mcp.server (purane package ka stale path). Smoke test real: from browser_engine import Browser; Browser('chromium') construct OK (1.0 API: BrowserConfig hata chuka hai, options Browser(...) ko jaati hain). Playwright pip package installed. Koi cross-wire nahi: mindflow browser_use tool engine ko MCP server "browser_use" ke through connect karta hai (config-driven), jo ab browser_engine ke apne MCP module se serve hota hai. Core (max_agent) ka apna browser stack alag chalta rahega (dedupe decision agle round pe note).
 - round 5 / crate 3 (kun-zero -> agent_hub), 2026-12-27: pehla pass. (1) 3.12-only 'type X = Literal' aliases 3.11-compatible assignment form me likhe (helpers/plugins.py x2, helpers/subagents.py x1). (2) round-4b brand-scrub ki ek galat sed pakdi aur theek ki: 'Agent Hub' ne 7 files me camelCase identifiers tod diye the (Agent HubFastA2A, Agent HubMicrosoftTunnel, Agent HubAdapter, tests x2, registry.py) — sab 'AgentHub' wapas jode, ab agent_hub ke 984 py files ka syntax check 0 bad. (3) agent_hub ka poora test suite is machine pe nahi chal sakta (262 test files, 182 collection errors — agent-zero ka poora runtime deps mangta hai: docker, faiss-class, browsers) — wo test merge ke agle hisse me aayega; aaj ka outcome: crate ab import-ready hai. Agla round: agent_hub ki khaas cheezein (knowledge system, scheduler, plugins jo core me nahi hain) core me laani, fir folder delete.
+
+## Round 5 fixes (crate 3 ke baad, Aarav ke 6 points), 2026-12-27
+- (1) import-ready ka proof asal output ke saath IMPORT-PROOF.md me committed (max, max.core.brain, max_cli, mindflow, browser_engine, browser_engine.skills.browser_skill, agent_hub — sab OK).
+- (2) tests/test_brain.py ka mock sahi kiya: private _agent_for patch hataya, ab agent-cache seeding + agent-start/turn failure fallback (3 naye cases), suite output IMPORT-PROOF.md me. Sandbox ke bahar 17/17 pass; sandbox tests Docker-gated (unchanged).
+- (3) logs/*.log (14 tracked runtime logs) repo se hataye, .gitignore me logs/ add.
+- (4) PORT-MAP donor attribution asal naam par wapas: kunomax (5b6a99a7), kun-zero (8a1e02c), use-me (27d8580), auro-mind (3e53ff6) — brand-scrub me Max-side naam lag gaye the.
+- (5) browser_engine skills duplicate ek kiya: canonical browser_engine/skills/browser-engine/SKILL.md rakha, skills/skills/browser-engine delete. skills/use_me.py -> browser_skill.py rename, aur browser_engine ke sab py/md me bacha 'Use Me' prose 'browser-engine' kiya (43 files; USE_ME_API_KEY env var functional raha, qa reference use-me-v2.md -> browser-qa-v2.md).
+- (6) file count har round ab pehle vs baad: 94871 -> 94857 (-14).

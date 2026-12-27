@@ -17,7 +17,7 @@
 
 ## Overview
 
-Use Me Cloud is the hosted platform for web automation. Stealth browsers with anti-fingerprinting, CAPTCHA solving, residential proxies in 195+ countries. Usage-based pricing via API keys.
+browser-engine Cloud is the hosted platform for web automation. Stealth browsers with anti-fingerprinting, CAPTCHA solving, residential proxies in 195+ countries. Usage-based pricing via API keys.
 
 - Web app: https://cloud.browser-use.com/
 - API base: `https://api.browser-use.com/api/v2/`
@@ -110,14 +110,14 @@ $0.01 init + per-step (varies by model):
 
 | Model | Per Step |
 |-------|---------|
-| Use Me LLM | $0.002 |
-| Use Me 2.0 | $0.006 |
+| browser-engine LLM | $0.002 |
+| browser-engine 2.0 | $0.006 |
 | Gemini Flash Lite | $0.005 |
 | GPT-4.1 Mini | $0.004 |
 | O3 | $0.03 |
 | Claude Sonnet 4.6 | $0.05 |
 
-Typical task: 10 steps = ~$0.03 (with Use Me LLM)
+Typical task: 10 steps = ~$0.03 (with browser-engine LLM)
 
 ### V3 API (Token-Based)
 | Model | Input/1M | Output/1M |
@@ -151,7 +151,7 @@ Current prices: https://browser-use.com/pricing.md
 ## FAQ & Troubleshooting
 
 **Slow tasks?**
-- Switch models (Use Me LLM is fastest)
+- Switch models (browser-engine LLM is fastest)
 - Set `start_url` to skip navigation
 - Use closer proxy country
 

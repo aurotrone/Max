@@ -282,7 +282,7 @@ text = Text(
 
 # Different fonts per word (t2f = text-to-font)
 text = Text(
-    "Use Menlo for code and Inter for prose",
+    "browser-enginenlo for code and Inter for prose",
     t2f={"Menlo": "Menlo", "Inter": "Inter"}
 )
 

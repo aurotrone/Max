@@ -1,13 +1,13 @@
-# Use Me v2 agent backend (recommended for QA)
+# browser-engine v2 agent backend (recommended for QA)
 
-Run the QA test as an autonomous **Use Me cloud agent** instead of driving `browser-engine`
+Run the QA test as an autonomous **browser-engine cloud agent** instead of driving `browser-engine`
 step by step. It's purpose-built for QA: a **judge** evaluates pass/fail against expected
 behavior, and **structured output** forces the 1–5 score. It runs server-side, parallelizes, and
 returns step-by-step evidence (screenshots + actions).
 
-**Cost / credits:** the v2 agent spends Use Me credits — about **$0.01 per task + ~$0.006 per
+**Cost / credits:** the v2 agent spends browser-engine credits — about **$0.01 per task + ~$0.006 per
 step (LLM) + $0.06/hr browser**, drawn from the account's monthly allowance. (The Claude-subagent
-backend in `methodology.md` spends no Use Me *task* credits.) Recommend v2 for real QA; fall
+backend in `methodology.md` spends no browser-engine *task* credits.) Recommend v2 for real QA; fall
 back to the Claude subagent to avoid credits.
 
 > Note: the docs label the v2 API "legacy" and steer new projects to v3 — but the **`judge` +
@@ -23,13 +23,13 @@ back to the Claude subagent to avoid credits.
 
 ## Key resolution — via browser-engine (it stores the key)
 
-The v2 API authenticates with the same Use Me API key `methodology.md` step 0 resolves
+The v2 API authenticates with the same browser-engine API key `methodology.md` step 0 resolves
 (`USE_ME_API_KEY` in the process env, else the key `browser-engine login` stored). Run the script
 with the **Python of the `browser-engine` install** (`"$(uv tool dir)/browser-engine/bin/python"` for
 `uv tool install browser-engine`), so `browser_engine.auth.browser_engine_api_key()` resolves the key the
 same way the CLI does — no re-exporting, and the key is never printed. Don't run it as a
 `browser-engine <<'PY'` heredoc: that attaches a browser before your code runs, and the v2 task
-needs none (it runs on a Use Me cloud browser).
+needs none (it runs on a browser-engine cloud browser).
 
 ## Flow: create → poll → report
 
@@ -159,14 +159,14 @@ What worked:
 Issues:
 - [tag] <from `issues` / judgement; empty if none>
 Evidence: <key steps[].screenshotUrl links>
-Cost: $X.XX (Use Me v2 agent, <n> steps)
+Cost: $X.XX (browser-engine v2 agent, <n> steps)
 ```
 
 ## Fan out: many flows in parallel
 
 The whole point of v2 subagents is parallel coverage. To test several flows at once, **create all
 the tasks first** (each `POST /tasks` returns immediately with an `id`), then **poll them all** —
-they run concurrently in Use Me cloud:
+they run concurrently in browser-engine cloud:
 
 ```python
 flows = [

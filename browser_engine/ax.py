@@ -1,4 +1,4 @@
-"""Ultrafast mode: Use Me Pi's src/ax.ts in Python (bu.state(), bu.click(id), bu.type(id, text)).
+"""Ultrafast mode: browser-engine Pi's src/ax.ts in Python (bu.state(), bu.click(id), bu.type(id, text)).
 
 Same names, defaults, waits and printed text as Pi. Differences forced by Python + browser-harness:
 synchronous helpers (no await), keyword options (enter=True, max=30000), and CDP events read from the

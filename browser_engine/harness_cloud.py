@@ -250,13 +250,13 @@ def start(name: str, profile_name: str | None, create_kwargs: dict[str, Any], na
 		if 'header' not in str(e).lower():
 			raise
 		raise CloudBrowserError(
-			'The Use Me API key has characters an HTTP header cannot carry (not shown); run `browser-engine login` again.'
+			'The browser-engine API key has characters an HTTP header cannot carry (not shown); run `browser-engine login` again.'
 		) from None
 	except urllib.error.HTTPError as e:
 		detail = e.read().decode(errors='replace')
-		raise CloudBrowserError(f'Use Me Cloud refused to start a browser: {cloud_error_text(e.code, detail)}') from None
+		raise CloudBrowserError(f'browser-engine Cloud refused to start a browser: {cloud_error_text(e.code, detail)}') from None
 	except urllib.error.URLError as e:
-		raise CloudBrowserError(f'Could not reach Use Me Cloud: {e.reason}') from None
+		raise CloudBrowserError(f'Could not reach browser-engine Cloud: {e.reason}') from None
 	except AuthError:
 		raise CloudBrowserError(corrupt_store_message()) from None
 	_record(name, str(browser.get('id') or ''))

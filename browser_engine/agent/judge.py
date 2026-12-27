@@ -55,11 +55,11 @@ JUDGE_PROMPT = (
 	"Never write emails, names, personal or account data, credentials, secrets, or the task's own values in your answer. "
 	'URLs are fine.'
 )
-MAX_TRACE_CHARS = 120_000  # as the Use Me Cloud judge; past it the middle of the trace is cut
+MAX_TRACE_CHARS = 120_000  # as the browser-engine Cloud judge; past it the middle of the trace is cut
 MAX_PART_CHARS = 5_000  # one tool result or argument, the error, the final result
 MAX_TASK_CHARS = 20_000  # the task, and the judge_context
 MAX_GOTCHAS = 5
-MAX_SCREENSHOTS = 4  # the last distinct ones of the run (the Use Me Cloud judge keeps 20)
+MAX_SCREENSHOTS = 4  # the last distinct ones of the run (the browser-engine Cloud judge keeps 20)
 FINAL_SCREENSHOT_TIMEOUT_S = 10  # the whole capture; past it the judge goes without the final page
 JUDGE_TIMEOUT_S = 180
 EFFORT_KEYS = ('thinking', 'openai_reasoning_effort')

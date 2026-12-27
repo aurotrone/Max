@@ -1,4 +1,4 @@
-"""Use Me's orange box around the element a click, focus or text input reached. Agent(highlight_actions=False) turns
+"""browser-engine's orange box around the element a click, focus or text input reached. Agent(highlight_actions=False) turns
 it off.
 
 Nothing is written into the page: the box is Chrome's DevTools overlay (CDP Overlay.highlightRect around the element's

@@ -55,7 +55,7 @@ SET = """function (key, meta) {
 
 def set_files(cdp, object_id: str, path, remote: bool) -> int:
 	"""Set local file(s) on the file input object_id; returns how many it holds. A remote browser cannot read a local
-	path: Use Me cloud rejects it ('Files must exist in the downloads directory'), another host's Chrome sets empty
+	path: browser-engine cloud rejects it ('Files must exist in the downloads directory'), another host's Chrome sets empty
 	or missing files. There, and whenever the input does not then hold files of the local sizes (Browser(cdp_url=) to a
 	remote host), the bytes go through the page, in parts (one browser-harness request takes at most 64 KiB), several
 	at a time. cdp(method, **params) runs on the element's session."""

@@ -1,4 +1,4 @@
-"""library_auth: where people without a Use Me key stop, and whether they get one (views.AuthEvent). Enums, bools
+"""library_auth: where people without a browser-engine key stop, and whether they get one (views.AuthEvent). Enums, bools
 and counts only: never the key, its id, the project, the login URL, state or code. A small file in telemetry_dir keeps
 when this device first needed a key, how often, and whether its first keyed run was reported; only the numbers leave.
 Off (ANONYMIZED_TELEMETRY=false, `browser-engine telemetry disable`): no event, no file."""
@@ -38,7 +38,7 @@ def capture(stage: str, method: str, automatic: bool, fields: dict[str, Any]) ->
 
 
 def keyed_success() -> None:
-	"""A completed run that used a Use Me key, on a device that needed one before: sent once per device."""
+	"""A completed run that used a browser-engine key, on a device that needed one before: sent once per device."""
 	try:
 		from browser_engine.telemetry.service import telemetry
 
@@ -55,7 +55,7 @@ def keyed_success() -> None:
 
 
 def key_source(llm: Any) -> str:
-	"""Where a run's Use Me key would come from: param (a gateway model's api_key=), env, login_oauth,
+	"""Where a run's browser-engine key would come from: param (a gateway model's api_key=), env, login_oauth,
 	login_device, login_manual (the stored key's source), or none. Read from the env and auth.json; never the key."""
 	from browser_engine.llm import gateway_alias
 

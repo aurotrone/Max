@@ -1,6 +1,6 @@
 # Browser API (Direct CDP Access)
 
-Connect directly to Use Me stealth browsers via Chrome DevTools Protocol.
+Connect directly to browser-engine stealth browsers via Chrome DevTools Protocol.
 
 ## Table of Contents
 - [WebSocket Connection](#websocket-connection)

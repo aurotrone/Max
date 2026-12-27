@@ -1,4 +1,4 @@
-"""Anonymized usage telemetry for Use Me: model, steps, cost, timing, helper names, the URLs visited (without query
+"""Anonymized usage telemetry for browser-engine: model, steps, cost, timing, helper names, the URLs visited (without query
 strings), error messages and the final result. Never the task text, typed text, code or secrets.
 ANONYMIZED_TELEMETRY=false turns it off."""
 

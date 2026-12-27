@@ -59,7 +59,7 @@ _NAMESPACE_IMPORTS = (
 
 _INTERNAL = tuple(os.path.dirname(m.__file__ or '') + os.sep for m in (browser_harness, browser_engine))
 
-LOGIN_HINT = 'Not signed in to Use Me Cloud. Call the browser_login tool (it opens the browser to approve), then retry.'
+LOGIN_HINT = 'Not signed in to browser-engine Cloud. Call the browser_login tool (it opens the browser to approve), then retry.'
 LOGIN_WAIT_SECONDS = 45.0
 LOGIN_NEXT = 'Start a cloud browser with start_remote_daemon() in browser_exec.'
 OLD_TOOLS = {  # the 0.x browser-engine --mcp server's tools (it ran the removed engine); browser_screenshot is kept
@@ -343,7 +343,7 @@ def _cloud_hint() -> str:
 		browser_engine_api_key()
 		return 'start a cloud browser: start_remote_daemon()'
 	except RuntimeError:  # MissingAPIKeyError, or a corrupt key store
-		return "set USE_ME_API_KEY in this MCP server's env (or call browser_login) for a Use Me Cloud browser"
+		return "set USE_ME_API_KEY in this MCP server's env (or call browser_login) for a browser-engine Cloud browser"
 
 
 class _CellStream:
@@ -588,7 +588,7 @@ class CLIMCPServer:
 			types.Tool(
 				name='browser_login',
 				description=(
-					"Sign in to Use Me Cloud for cloud browsers (start_remote_daemon). Opens the user's browser "
+					"Sign in to browser-engine Cloud for cloud browsers (start_remote_daemon). Opens the user's browser "
 					'to approve; the key is stored for browser-engine and this server, never shown. '
 					'Returns once signed in, or with the URL to approve: call it again to finish.'
 				),
@@ -1056,22 +1056,22 @@ class CLIMCPServer:
 					status = {'status': 'error', 'reason': str(e)}
 				if status.get('source') == 'env':
 					if not force:
-						return f'Signed in to Use Me Cloud (key from USE_ME_API_KEY). {LOGIN_NEXT}', 'env'
+						return f'Signed in to browser-engine Cloud (key from USE_ME_API_KEY). {LOGIN_NEXT}', 'env'
 					return (
 						'USE_ME_API_KEY is set for this server and wins over a stored key: fix or unset it in the MCP config.',
 						'env',
 					)
 				if status.get('status') == 'authenticated' and not force:
-					return f'Signed in to Use Me Cloud (key from {status.get("path")}). {LOGIN_NEXT}', 'already'
+					return f'Signed in to browser-engine Cloud (key from {status.get("path")}). {LOGIN_NEXT}', 'already'
 				try:
 					login = self._login = _Login()
 				except Exception as e:  # network error, auth server refused the request
-					return f'Could not start Use Me Cloud login: {e}', 'start_failed'
+					return f'Could not start browser-engine Cloud login: {e}', 'start_failed'
 		login.thread.join(wait)
 		if login.thread.is_alive():
 			how = 'in the browser tab that just opened' if login.opened else 'by opening this URL in a browser'
 			return (
-				f'Waiting for the user to approve Use Me {how}: {login.start.auth_url}\n'
+				f'Waiting for the user to approve browser-engine {how}: {login.start.auth_url}\n'
 				'Call browser_login again after approving. No browser on this machine? Run `browser-engine login --device-code` '
 				'in a terminal instead.'
 			), 'waiting'
@@ -1079,8 +1079,8 @@ class CLIMCPServer:
 			if self._login is login:
 				self._login = None
 		if login.error:
-			return f'Use Me Cloud login failed: {login.error}. Call browser_login to try again.', 'failed'
-		return f'Signed in to Use Me Cloud. {LOGIN_NEXT}', 'signed_in'
+			return f'browser-engine Cloud login failed: {login.error}. Call browser_login to try again.', 'failed'
+		return f'Signed in to browser-engine Cloud. {LOGIN_NEXT}', 'signed_in'
 
 	def _screenshot(self, full: bool, max_dim: int | None) -> str:
 		buffer = StringIO()

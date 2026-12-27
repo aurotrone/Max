@@ -1,4 +1,4 @@
-"""Use Me 1.0: a browser agent on Pydantic AI that writes Python against raw CDP.
+"""browser-engine 1.0: a browser agent on Pydantic AI that writes Python against raw CDP.
 
 from browser_engine import Agent
 result = Agent('Find the top story on Hacker News').run_sync()

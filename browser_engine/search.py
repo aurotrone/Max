@@ -1,7 +1,7 @@
-"""Use Me web search: POST {gateway host}/api/v4/search with the Use Me API key.
+"""browser-engine web search: POST {gateway host}/api/v4/search with the browser-engine API key.
 
 The REPL worker's search() asks the parent over its control channel (repl/session.py), and the parent makes the call
-here: the API key never enters the worker. Request, response and errors as Use Me Pi's worker search().
+here: the API key never enters the worker. Request, response and errors as browser-engine Pi's worker search().
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def search_url(base_url: str) -> str:
 
 
 def parse_usd(value: Any) -> float | None:
-	"""A charge as Use Me reports it (a decimal string or a number) -> USD, or None when missing or invalid."""
+	"""A charge as browser-engine reports it (a decimal string or a number) -> USD, or None when missing or invalid."""
 	if not isinstance(value, (str, int, float)) or isinstance(value, bool):
 		return None
 	try:
@@ -115,7 +115,7 @@ class WebSearch:
 					detail = self._clean(e.read().decode('utf-8', 'replace')[:300].strip())
 				except (OSError, http.client.HTTPException):  # the body broke off: the status alone is the answer
 					detail = e.reason
-				return f'Agent(web_search=True): Use Me web search at {self.url} answered HTTP {e.code}: {detail}'
+				return f'Agent(web_search=True): browser-engine web search at {self.url} answered HTTP {e.code}: {detail}'
 		except (OSError, http.client.HTTPException):  # BadStatusLine, IncompleteRead are not OSError
 			pass
 		return None

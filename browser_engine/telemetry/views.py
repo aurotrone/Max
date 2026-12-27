@@ -215,7 +215,7 @@ class AgentTelemetryEvent(BaseTelemetryEvent):
 	feedback_count: int = 0  # report_issue() calls sent as library_feedback during the run
 	# --- schema 6 --- (enums: never the key, its id or where it is stored)
 	key_source: str = (
-		'none'  # the Use Me key the run would use: param | env | login_oauth | login_device | login_manual | none
+		'none'  # the browser-engine key the run would use: param | env | login_oauth | login_device | login_manual | none
 	)
 	key_gate: str | None = (
 		None  # a run that ended with MissingAPIKeyError: default_model | gateway_model | web_search | cloud_browser
@@ -252,7 +252,7 @@ class MCPToolCallEvent(BaseTelemetryEvent):
 
 @dataclass
 class AuthEvent(BaseTelemetryEvent):
-	"""library_auth: one step of getting a Use Me key (auth.record_auth_event, telemetry/auth_events.py). Enums, bools
+	"""library_auth: one step of getting a browser-engine key (auth.record_auth_event, telemetry/auth_events.py). Enums, bools
 	and counts only: never the key, its id, the project id, the login URL, state or code, the task or any text."""
 
 	version: str

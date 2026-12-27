@@ -544,7 +544,7 @@ class Repl:
 	async def _rotate_proxy(self, args: Any) -> dict[str, Any]:
 		"""{'value': {'mode', 'country', 'exitIp'}} or {'error': the message rotate_proxy() raises in the cell}."""
 		if self.rotate_proxy is None:
-			return {'error': 'rotate_proxy() is only available on a Use Me cloud browser.'}
+			return {'error': 'rotate_proxy() is only available on a browser-engine cloud browser.'}
 		country = args.get('country') if isinstance(args, dict) else None
 		try:
 			return {'value': await asyncio.wait_for(self.rotate_proxy(country), 60)}

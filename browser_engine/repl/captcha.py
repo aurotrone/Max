@@ -1,4 +1,4 @@
-"""Use Me Cloud captcha solver, seen from the REPL worker.
+"""browser-engine Cloud captcha solver, seen from the REPL worker.
 
 Our cloud browsers answer two custom CDP methods (UseMe.setCaptchaSolverEnabled {enabled},
 UseMe.getCaptchaSolverEnabled) and broadcast UseMe.captchaSolverStarted {targetId, vendor, url, startedAt} and
@@ -135,7 +135,7 @@ class Captcha:
 		except Exception as e:
 			why = str(e) or type(e).__name__
 			if "wasn't found" in why or '-32601' in why:  # Chrome: method not found
-				why = 'this browser has no captcha solver (Use Me Cloud browsers do)'
+				why = 'this browser has no captcha solver (browser-engine Cloud browsers do)'
 			return out(False, f'solver unavailable: {why[:300]}')
 		keep_on, self._solving = was_on, True
 		with self._lock:  # a solve that ended after the last cell's output, or that its notice showed, is the answer

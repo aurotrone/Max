@@ -1,10 +1,10 @@
 ---
 name: x402
-description: Set up Use Me Cloud payments with x402 — pay per request from a crypto wallet (USDC on Base mainnet), no signup or API key. Two setups it works out up front — "just use it" (set up a wallet so you or Claude Code can run cloud browser tasks paid from the wallet — Claude writes and runs throwaway scripts, nothing touches your codebase) or "build it in" (install the SDK and write the key + code into your project). Walks through wallet setup, funding, .env, and a ~$1 test run. Use when the user asks about x402, pay-per-use, USDC payments, or wants Use Me Cloud without an API key. For an API key instead, run `browser-engine login` or use the `cloud` skill.
+description: Set up browser-engine Cloud payments with x402 — pay per request from a crypto wallet (USDC on Base mainnet), no signup or API key. Two setups it works out up front — "just use it" (set up a wallet so you or Claude Code can run cloud browser tasks paid from the wallet — Claude writes and runs throwaway scripts, nothing touches your codebase) or "build it in" (install the SDK and write the key + code into your project). Walks through wallet setup, funding, .env, and a ~$1 test run. Use when the user asks about x402, pay-per-use, USDC payments, or wants browser-engine Cloud without an API key. For an API key instead, run `browser-engine login` or use the `cloud` skill.
 allowed-tools: Bash, Read, Write, Edit
 ---
 
-# Use Me Cloud — pay with x402 (crypto wallet)
+# browser-engine Cloud — pay with x402 (crypto wallet)
 
 This is a scripted flow. Follow the steps in order. x402 only works through the **SDK** (`browser-engine-sdk` for Python, the `browser-engine` npm package for TS) — there is no `browser-engine` CLI command for it, so every step runs a short SDK script.
 
@@ -24,10 +24,10 @@ This is a scripted flow. Follow the steps in order. x402 only works through the 
 
 **Ask:** (header: `Use x402`) — put the explanation and the question both in the `question` field, exactly:
 
-> x402 is a protocol from Coinbase that, instead of presenting an API key, allows you to use crypto to pay for API requests. x402 lets you pay Use Me per request from a crypto wallet with USDC on Base — no signup, API key, or credit card needed, just a wallet. Setup takes a few minutes: get or make a wallet, add funds, save the key in `.env`, and test it.
+> x402 is a protocol from Coinbase that, instead of presenting an API key, allows you to use crypto to pay for API requests. x402 lets you pay browser-engine per request from a crypto wallet with USDC on Base — no signup, API key, or credit card needed, just a wallet. Setup takes a few minutes: get or make a wallet, add funds, save the key in `.env`, and test it.
 >
 > How do you want to use x402?
-- **Just use it** — Run Use Me tasks, paid from your wallet, here in terminal by asking me. I set up the wallet and key.
+- **Just use it** — Run browser-engine tasks, paid from your wallet, here in terminal by asking me. I set up the wallet and key.
 - **Build it in** — You're coding an app and want x402 in it. I will help you install the SDK, save the key to your project's `.env`, and add code.
 
 **Do:** "Just use it" → `SETUP = A`. "Build it in" → `SETUP = B`.
@@ -36,7 +36,7 @@ This is a scripted flow. Follow the steps in order. x402 only works through the 
 
 ## Step 2 — Find the account (check before asking)
 
-**Do:** Look for an existing Use Me API key, in this order. Don't say anything yet.
+**Do:** Look for an existing browser-engine API key, in this order. Don't say anything yet.
 1. `USE_ME_API_KEY` in the environment
 2. a `USE_ME_API_KEY=` line in `./.env`
 3. the key `browser-engine login` stored (`browser-engine auth status` says whether there is one)
@@ -45,13 +45,13 @@ This is a scripted flow. Follow the steps in order. x402 only works through the 
 **If no key is found anywhere:**
 
 **Say:**
-> No Use Me key found, so I'll set this up accountless: the wallet is your identity, and the first payment makes a project named after it.
+> No browser-engine key found, so I'll set this up accountless: the wallet is your identity, and the first payment makes a project named after it.
 
 **Do:** `MODE = A`. Go to Step 3.
 
 **If a key is found:**
 
-**Ask:** (header: `Account`) — question: `I found a Use Me API key in <location>. Where should the USDC credits go?`
+**Ask:** (header: `Account`) — question: `I found a browser-engine API key in <location>. Where should the USDC credits go?`
 - **Top up that account** — Credits go to your existing API key's project. Good if your free credits ran out, or you'd rather pay with crypto than a card.
 - **Accountless wallet** — The wallet is a separate identity. The first payment makes a fresh project named after the wallet, apart from your existing account.
 
@@ -261,7 +261,7 @@ print(acct.total_credits_balance_usd)
 ```
 
 **Say:**
-> Done. Your Use Me balance is now $<balance> (the test cost about $<cost>). Tasks draw from this, and the SDK adds another $5 when it runs out.
+> Done. Your browser-engine balance is now $<balance> (the test cost about $<cost>). Tasks draw from this, and the SDK adds another $5 when it runs out.
 
 ---
 
@@ -325,7 +325,7 @@ Both SDKs read `USE_ME_X402_PRIVATE_KEY` from the env.
 ## Reference
 
 - x402 user docs: https://docs.browser-use.com/cloud/guides/x402
-- Claude Code + Use Me Cloud: https://docs.browser-use.com/cloud/tutorials/integrations/claude-code
+- Claude Code + browser-engine Cloud: https://docs.browser-use.com/cloud/tutorials/integrations/claude-code
 - x402 protocol: https://www.x402.org
 - USDC on Base contract: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
 - Base RPC: https://mainnet.base.org · Basescan: https://basescan.org

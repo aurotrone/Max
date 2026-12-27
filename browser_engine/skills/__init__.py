@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from browser_engine.skills.browser_engine import skill_text as browser_engine_skill_text
+from browser_engine.skills.browser_skill import skill_text as browser_engine_skill_text
 
 __all__ = ['browser_engine_skill_text']
 

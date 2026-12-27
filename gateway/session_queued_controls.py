@@ -81,7 +81,7 @@ def queued_controls(authority, row):
     # A quoted row cannot be steered as plain text: the transfer carries no display metadata, so the
     # quote (and the reply header the eventual turn persists) would be dropped. Editing it preserves.
     # Slash commands execute as commands rather than plain model text, so they cannot be steered either.
-    # Use MessageEvent.get_command() so ordinary messages starting with a Unix file path stay steerable.
+    # browser-enginessageEvent.get_command() so ordinary messages starting with a Unix file path stay steerable.
     from gateway.platforms.event import MessageEvent
     if (payload.get('display_v1') or {}).get('reply_to') or MessageEvent(text=text).get_command() is not None:
         return ['replace']

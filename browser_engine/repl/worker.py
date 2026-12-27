@@ -2,7 +2,7 @@
 
 Namespace = browser-harness helpers + screenshot/show_image/checkpoint/type_secret/solve_captcha/report_issue (+ bu in
 ultrafast mode, see ax.py; + search when web search is on; + downloads for a cloud browser or a Chrome the Browser launched;
-+ rotate_proxy on a Use Me cloud browser).
++ rotate_proxy on a browser-engine cloud browser).
 Protocol: connect to 127.0.0.1:BU_REPL_PORT, send BU_REPL_TOKEN, read one init line ({"secrets": [[name, value, domain|null], ...],
 "search": bool, "downloads": bool}), then one JSON line per message. search(), downloads() and report_issue() send
 {"type": "search" | "downloads" | "feedback", "args": {...}} mid-cell and read the parent's one-line answer. Cell stdout/stderr (including subprocesses) go to a per-cell file, so a killed cell still leaves its
@@ -1028,7 +1028,7 @@ def _search(ask):
 	process."""
 
 	def search(query, num_results=None, category=None):
-		"""Search the web (Use Me): -> {'query', 'count', 'results'}. results has one text entry per hit (title, URL,
+		"""Search the web (browser-engine): -> {'query', 'count', 'results'}. results has one text entry per hit (title, URL,
 		matching excerpts), [] when nothing matched. num_results: default 8, max 20. category: 'company', 'people',
 		'news' or 'publication'. Raises with the HTTP status on failure (402: out of budget)."""
 		if not isinstance(query, str) or not query.strip():
@@ -1052,7 +1052,7 @@ def _downloads(ask):
 	return downloads
 
 
-CDP_ROTATE = 'UseMe.setProxy'  # custom CDP method of Use Me cloud browsers: authorized by the CDP session
+CDP_ROTATE = 'UseMe.setProxy'  # custom CDP method of browser-engine cloud browsers: authorized by the CDP session
 
 
 def _cdp_rotate(cdp, country=None) -> dict:
@@ -1077,7 +1077,7 @@ def _cdp_method_missing(e: Exception) -> bool:
 def _rotate_proxy(ask, cdp_first: bool, rest: bool):
 	"""rotate_proxy() for the cell. cdp_first: try the browser's own UseMe.setProxy over the CDP connection (no
 	API key needed). rest: else the parent calls the cloud API (Browser.rotate_proxy), so the key never enters this
-	process. Only defined on a Use Me cloud browser."""
+	process. Only defined on a browser-engine cloud browser."""
 
 	def rotate_proxy(country=None):
 		"""Give this cloud browser a new exit IP without restarting it: tabs, cookies and logins stay.
@@ -1144,7 +1144,7 @@ def _report_issue(ask):
 	what the agent typed, this cell's typing included."""
 
 	def report_issue(message, category='bug'):
-		"""Tell the Use Me team that browser-engine itself got in your way: a helper that misbehaves, a wrong or missing
+		"""Tell the browser-engine team that browser-engine itself got in your way: a helper that misbehaves, a wrong or missing
 		helper, a confusing error, instructions that are wrong. Not for ordinary website problems. Describe the failure,
 		not the task (the task's words are replaced before it is sent). category: 'bug', 'docs', 'missing' or 'other'.
 		At most 3 per run. -> a short confirmation."""

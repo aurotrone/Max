@@ -32,17 +32,17 @@ def tagged(url: str, query: dict[str, str]) -> str:
 
 
 class MissingAPIKeyError(RuntimeError):
-	"""No usable Use Me API key for the default model, the default cloud browser or web search. key_gate (what
+	"""No usable browser-engine API key for the default model, the default cloud browser or web search. key_gate (what
 	needed it: default_model, gateway_model, web_search, cloud_browser) and key_reason (missing, corrupt_store,
 	unwritable_store, bad_chars) are enums telemetry sends; never the key."""
 
 	def __init__(
-		self, what: str = 'Use Me Cloud', reason: str | None = None, *, gate: str | None = None, key_reason: str = 'missing'
+		self, what: str = 'browser-engine Cloud', reason: str | None = None, *, gate: str | None = None, key_reason: str = 'missing'
 	):
 		self.what, self.key_gate = what, gate
 		self.key_reason = key_reason if reason else 'missing'
 		if reason:  # a key store that exists but cannot be read, or a key that cannot be sent
-			super().__init__(f'{what} needs a Use Me API key. {reason}')
+			super().__init__(f'{what} needs a browser-engine API key. {reason}')
 			return
 		super().__init__(missing_key_text(what, gate))
 
@@ -51,7 +51,7 @@ class MissingAPIKeyError(RuntimeError):
 		"""The first line, for telemetry. A key store's error names the store's path, which scrub keeps outside HOME
 		(BH_AUTH_PATH=/srv/<customer>/auth.json): those say only what needed the key and the reason."""
 		if self.key_reason in ('corrupt_store', 'unwritable_store'):
-			return f'{self.what} needs a Use Me API key ({self.key_reason})'
+			return f'{self.what} needs a browser-engine API key ({self.key_reason})'
 		return str(self).splitlines()[0]
 
 
@@ -63,11 +63,11 @@ def missing_key_text(what: str, gate: str | None, notebook: bool | None = None) 
 	url, no_key = keys_url(gate), NO_KEY.get(gate or '', NO_KEY_MODEL)
 	if notebook if notebook is not None else 'ipykernel' in sys.modules:
 		return (
-			f'Run `import browser_engine; browser_engine.login()` in a cell, then run again: {what} needs a Use Me API key.\n'
+			f'Run `import browser_engine; browser_engine.login()` in a cell, then run again: {what} needs a browser-engine API key.\n'
 			f"Or os.environ['USE_ME_API_KEY'] = '<key>' with a key from {url}\n{no_key}"
 		)
 	return (
-		f'{what} needs a Use Me API key. Sign in once: `browser-engine login` (over SSH or in a container: '
+		f'{what} needs a browser-engine API key. Sign in once: `browser-engine login` (over SSH or in a container: '
 		f'`browser-engine login --device-code`).\nOr export USE_ME_API_KEY with a key from {url}\n{no_key}'
 	)
 

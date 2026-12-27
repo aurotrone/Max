@@ -2,7 +2,7 @@
 
 The `browser-engine` agent skill and its installer, behind the `browser-engine skill` command:
 
-- `browser-engine/SKILL.md`: the skill. It is the `SKILL.md` of the pinned browser-harness release under the Use Me
+- `browser-engine/SKILL.md`: the skill. It is the `SKILL.md` of the pinned browser-harness release under the browser-engine
   name; `scripts/sync_browser_harness_skill.py` regenerates it and the repo copy in `skills/browser-engine/` from the
   installed harness. Bump the pin, `uv sync`, rerun the script.
 - `browser_engine.py`: the renaming (name, description, OpenClaw install metadata).
