@@ -102,3 +102,69 @@ def test_batch2_skills_load_through_loader(tmp_path):
         "print('BATCH2 LOADED:', ', '.join(names))\n"
     )
     _run_in_fresh_home(tmp_path, code)
+
+
+NODE_STACK_ALL = [
+    "1password", "aurohub", "bear-notes", "blogwatcher", "blucli", "camsnap",
+    "coding-agent", "control-ui", "create-blobster", "create-template",
+    "creative-project", "diagram-maker", "eightctl", "gemini", "gh-issues",
+    "gifgrep", "github", "gog", "apple-notes", "apple-reminders", "goplaces",
+    "healthcheck", "himalaya", "mcporter", "meme-maker", "model-usage",
+    "nano-pdf", "node-connect", "node-inspect-debugger", "notion", "obsidian",
+    "openai-whisper", "openai-whisper-api", "openhue", "oracle", "ordercli",
+    "peekaboo", "python-debugpy", "sag", "sherpa-onnx-tts", "skill-creator",
+    "songsee", "sonoscli", "spike", "spotify-player", "summarize", "things-mac",
+    "tmux", "trello", "visualize", "weather", "xurl",
+]
+
+
+def test_all_node_stack_skills_load_through_loader(tmp_path):
+    """Round 10: node_stack ke saare 52 skills loader se asli load honi chahiye.
+
+    node_stack/skills se copy karke skills/ me land hui har skill ab loader ka
+    asli code path (sync -> scan -> payload load) pass karti hai. Ye test hi
+    52/52 ka proof hai: list node_stack/skills ke asli dirs se match karti hai.
+    """
+    src = REPO / "node_stack" / "skills"
+    src_names = sorted(p.name for p in src.iterdir() if p.is_dir())
+    assert sorted(NODE_STACK_ALL) == src_names, (
+        f"list aur node_stack mismatch:\n list-only: "
+        f"{sorted(set(NODE_STACK_ALL) - set(src_names))[:6]}\n"
+        f" src-only: {sorted(set(src_names) - set(NODE_STACK_ALL))[:6]}"
+    )
+    # darwin-only skills (metadata me "os": ["darwin"]): Linux loader pe
+    # platform gate sahi kaam karta hai -> readiness unsupported, payload None.
+    # Files land hui hain (52/52), sirf load gate platform pe dependent hai.
+    darwin_only = {"apple-notes", "apple-reminders"}
+    code = (
+        "from tools.skills_sync import sync_skills\n"
+        "sync_skills(quiet=True)\n"
+        "import json, sys\n"
+        "sys.path.insert(0, '')\n"
+        "from agent.skill_commands import _load_skill_payload\n"
+        "from tools.skills_tool import skill_view\n"
+        "from agent.skill_utils import normalize_skill_lookup_name\n"
+        "names = " + repr(NODE_STACK_ALL) + "\n"
+        "darwin = " + repr(darwin_only) + "\n"
+        "missing, bad, loaded = [], [], 0\n"
+        "for name in names:\n"
+        "    res = _load_skill_payload(name)\n"
+        "    if name in darwin:\n"
+        "        r = json.loads(skill_view(normalize_skill_lookup_name(name), preprocess=False))\n"
+        "        assert not r.get('success') and r.get('readiness_status') == 'unsupported', (name, r)\n"
+        "        assert res is None, f'{name} darwin-only hai par load ho gaya: {r}'\n"
+        "        continue\n"
+        "    if res is None:\n"
+        "        missing.append(name)\n"
+        "        continue\n"
+        "    payload, skill_dir, display = res\n"
+        "    if not payload.get('success') or not (skill_dir / 'SKILL.md').exists() or not payload.get('content'):\n"
+        "        bad.append(name)\n"
+        "        continue\n"
+        "    loaded += 1\n"
+        "print(f'LOADED {loaded}/{len(names)}')\n"
+        "assert not missing, f'load nahi hui: {missing}'\n"
+        "assert not bad, f'bad payload: {bad}'\n"
+    )
+    out = _run_in_fresh_home(tmp_path, code)
+    assert "50/52" in out, out

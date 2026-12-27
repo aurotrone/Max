@@ -271,7 +271,7 @@ Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check h
 52 skills node_stack me TS reference ke roop me hain; core skills/ me 50 pehle se thi. Loader round 8 me wire ho gaya (ek-pethi rule: naya max/core/skills.py duplicate nahi banaya, existing agent/skill_commands.py + tools/skills_sync.py pipeline end-to-end test ki: sync seeds bundled -> MAX_HOME, scan, payload load — tests/test_skills_loader.py 4/4).
 
 **Batch 1 landed r8 (9 skills):** 1password, aurohub, bear-notes, blogwatcher, blucli, camsnap, coding-agent, control-ui, create-blobster (node_stack se copy, brand scrub clean, loader se per-skill smoke: test_batch1_skills_load). Ab 36 bache.
-Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (Jan 1) batch 5. Har batch me: skill list, loader test, per-skill smoke, file count. Har round ke report me 52 me se kitne landed hain likha jayega.
+Batches poore ho gaye r10 me (batch 1 r8, batch 2 r9, batches 3-6 r10). Har round ke report me 52 me se kitne landed hain likha jayeta hai.
 
 ## 6) Audit fixes (m370/m371, 2026-12-27)
 
@@ -333,7 +333,7 @@ Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (J
 - `agent/system_prompt.py` me `_goal_part()`: hermes _50_include_goal extension ka core-loop version - active goal volatile tier me, template `prompts/agent.extras.goal.md` (khud likha, hermes prompts tree source me nahi mila).
 - `prompts/fw.notify_user.notification_sent.md` (khud likha, hermes prompts tree nahi mila).
 - `helpers/state_monitor_integration.py`: webui/state push r13 ke liye graceful seam.
-- **Skills batch 2 (9):** create-template, creative-project, diagram-maker, eightctl, gemini, gh-issues, gifgrep, github, gog (node_stack/skills se copy; brand scrub 0 hits; loader se asli load: test_batch2_skills_load). **Ab 18/52 landed** (batch 1 + 2, sab node_stack/skills se, brand scrub clean). Plan 45/52 hai: 45 target me 27 bache (batch 3 r10, batch 4 r11, batch 5 r12). 52 poore karne par 34 bache honge; 7 (52-45) plan ke bahar hain (unme se kaun chhodne hain, r10 me decide).
+- **Skills batch 2 (9):** create-template, creative-project, diagram-maker, eightctl, gemini, gh-issues, gifgrep, github, gog (node_stack/skills se copy; brand scrub 0 hits; loader se asli load: test_batch2_skills_load). **Ab 52/52 landed** (round 10, batches 1-6 poore: node_stack/skills ke saare skill dirs copy + brand scrub clean, loader ka asli code path se per-skill smoke green). Plan 45/52 upar hata: 'kuch bhi chhoote nahi' ka matlab saare 52; test tests/test_skills_loader.py::test_all_node_stack_skills_load_through_loader 52-skill list ko node_stack/skills ke asli dirs se verify karta hai. Darwin-only 2 (apple-notes, apple-reminders, metadata 'os': ["darwin"]) Linux loader pe readiness gate se unsupported dete hain - platform gate ka asli proof, files land hui hain aur macOS pe load hongi. Loader suite ab 6/6 tests.
 
 **6) Proof:** file count + suite breakup + import OK IMPORT-PROOF.md me (generate_proof.py v2 fail-closed).
 
