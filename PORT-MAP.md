@@ -30,7 +30,7 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | 55 skills | skills/* | max/skills/ | COPIED |
 | Apps (mobile/desktop) | apps/* | reference | COPIED |
 
-## 3) kun-zero (github.com/aurotrone/kun-zero @ 8a1e02c, Python, MIT) — PLUGINS donor
+## 3) agent_hub (github.com/aurotrone/agent_hub @ 8a1e02c, Python, MIT) — PLUGINS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | 50 plugins | plugins/* | max/plugins/ | COPIED |
@@ -38,13 +38,13 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 | 19 tools | tools/* | max/tools/ | COPIED |
 | Webui + api | webui/, api/ | reference (Max apna webui banayega) | COPIED |
 
-## 4) use-me (github.com/aurotrone/use-me @ 27d8580, Python, MIT) — BROWSER donor
+## 4) browser_engine (github.com/aurotrone/browser_engine @ 27d8580, Python, MIT) — BROWSER donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | 47 browser modules (full engine) | use_me/* | max/browser_engine/ | COPIED |
 | 6 skills | skills/* | max/skills/ | COPIED |
 
-## 5) auro-mind (github.com/aurotrone/auro-mind @ 3e53ff6, Python, MIT) — FLOWS donor
+## 5) max (github.com/aurotrone/max @ 3e53ff6, Python, MIT) — FLOWS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
 | Flow engine (planning + execution flows) | app/flow/* | max/flows/ | COPIED |
@@ -53,7 +53,7 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 
 ## Port order
 1. max core (agent runtime + providers + gateways) — Max ki neenv
-2. kun-zero plugins + auro-mind flows + use-me browser
+2. agent_hub plugins + max flows + browser_engine browser
 3. aurotrone extensions/skills bridge
 Har batch ka report Aarav ko source ke naam ke saath.
 
