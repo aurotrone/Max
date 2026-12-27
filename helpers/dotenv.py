@@ -26,6 +26,7 @@ def save_dotenv_value(key: str, value: str, reload_env: bool = True):
         value = ""
     dotenv_path = get_dotenv_file_path()
     if not os.path.isfile(dotenv_path):
+        os.makedirs(os.path.dirname(dotenv_path), exist_ok=True)
         with open(dotenv_path, "w") as f:
             f.write("")
     with open(dotenv_path, "r+") as f:
@@ -40,8 +41,11 @@ def save_dotenv_value(key: str, value: str, reload_env: bool = True):
         f.seek(0)
         f.writelines(lines)
         f.truncate()
-    # Import here because the secrets manager also reads dotenv configuration.
-    from helpers.secrets import SecretsManager
-    SecretsManager._invalidate_all_caches()
+    # Secrets manager (kun-zero) settings/webui ke saath aayega (r13); tab tak no-op
+    try:
+        from helpers.secrets import SecretsManager
+        SecretsManager._invalidate_all_caches()
+    except ImportError:
+        pass
     if reload_env:
         load_dotenv()

@@ -15,14 +15,23 @@ nest_asyncio.apply()
 from crontab import CronTab
 from pydantic import BaseModel, Field, PrivateAttr
 
-from agent import Agent, AgentContext, UserMessage
-from initialize import initialize_agent
-from helpers.persist_chat import save_tmp_chat
+try:
+    from agent import Agent, AgentContext, UserMessage  # Max core agent hook-up par available
+except ImportError:  # pragma: no cover - standalone/test context
+    from typing import Any as _Any
+
+    Agent = _Any  # type: ignore
+    AgentContext = None  # type: ignore
+    UserMessage = _Any  # type: ignore
 from helpers.print_style import PrintStyle
 from helpers.defer import DeferredTask
 from helpers.files import get_abs_path, make_dirs, read_file, write_file
 from helpers.localization import Localization
-from helpers import projects, guids, yaml
+from helpers import guids, yaml
+try:
+    from helpers import projects  # webui era helper; Max core hookup par aayega
+except ImportError:
+    projects = None
 import pytz
 from typing import Annotated
 
@@ -867,7 +876,13 @@ class TaskScheduler:
         if not task.context_id:
             raise ValueError(f"Task {task.name} has no context ID")
 
-        config = initialize_agent()
+        try:
+            from initialize import initialize_agent
+            config = initialize_agent()
+        except ImportError:
+            from helpers.print_style import PrintStyle
+            PrintStyle.error("initialize_agent unavailable: Max core agent hook-up pending")
+            raise
         context: AgentContext = AgentContext(config, id=task.context_id, name=task.name)
         # context.id = task.context_id
         # initial name before renaming is same as task name
