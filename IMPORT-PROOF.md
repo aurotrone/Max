@@ -1,7 +1,7 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 15:25 UTC / 2026-12-27 20:55 IST
-Git commit: 099754b6e
+Generated: 2026-12-27 15:34 UTC / 2026-12-27 21:04 IST
+Git commit: d164fa304
 HEAD file count: **83,009**
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
@@ -25,7 +25,7 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## TEST SUITE (poori list, pytest -v)
 
-Result: **======================== 38 passed, 1 warning in 25.40s ========================**
+Result: **======================== 38 passed, 1 warning in 25.68s ========================**
 
 - tests/test_brain.py::BrainTests::test_agent_start_failure_falls_back PASSED [  2%]
 - tests/test_brain.py::BrainTests::test_agent_turn_failure_falls_back PASSED [  5%]
