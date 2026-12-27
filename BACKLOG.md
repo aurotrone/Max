@@ -4,7 +4,7 @@ Ye list wo 154 files hai jo deleted engine (`agent` package) ko import karti thi
 Har file ka faisla: WIRE (kab core loop pe jayega) ya DELETE (kyun).
 
 
-## 1) Wiring backlog: 154 files (WIRE 13 / DELETE 141)
+## 1) Wiring backlog: 154 files (WIRE 10 bache / DELETE 141 — round 8 me 3 wire ho gaye: vector_db, document_query, task_scheduler)
 
 ### helpers/ (23 files)
 - `helpers/context_utils.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
@@ -26,10 +26,10 @@ Har file ka faisla: WIRE (kab core loop pe jayega) ya DELETE (kyun).
 - `helpers/skills.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
 - `helpers/state_snapshot.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
 - `helpers/subagents.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
-- `helpers/task_scheduler.py` - WIRE - round 8 (Dec 28) - scheduler engine adapter
+- `helpers/task_scheduler.py` - WIRE ✅ DONE r8 (commit eb823dcde) - scheduler engine adapter
 - `helpers/tool.py` - WIRE - round 9 (Dec 29) - Tool base class adapter layer ke liye
 - `helpers/ui_bundler.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
-- `helpers/vector_db.py` - WIRE - round 8 (Dec 28) - RAG engine: knowledge tool ka base
+- `helpers/vector_db.py` - WIRE ✅ DONE r8 (commit 5331e294c) - RAG engine: knowledge tool ka base
 
 
 
@@ -116,7 +116,7 @@ Har file ka faisla: WIRE (kab core loop pe jayega) ya DELETE (kyun).
 - `tool_plugins/_context_window/extensions/python/message_loop_prompts_after/_99_capture_context_usage.py` - DELETE - abhi (round 7) - context glue
 - `tool_plugins/_context_window/tests/test_context_window.py` - DELETE - abhi (round 7) - context glue
 - `tool_plugins/_desktop/extensions/python/message_loop_prompts_after/_55_include_desktop_state.py` - DELETE - abhi (round 7) - virtual desktop glue
-- `tool_plugins/_document_query/helpers/document_query.py` - WIRE - round 8 (Dec 28) - doc query tool core me banega
+- `tool_plugins/_document_query/helpers/document_query.py` - WIRE ✅ DONE r8 (commit 37a1497ee) - doc query tool core me banega
 - `tool_plugins/_editor/extensions/python/message_loop_prompts_after/_55_include_editor_open_files.py` - DELETE - abhi (round 7) - webui editor glue
 - `tool_plugins/_email_integration/extensions/python/process_chain_end/_55_email_reply.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
 - `tool_plugins/_email_integration/extensions/python/system_prompt/_20_email_context.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
@@ -174,7 +174,7 @@ Har file ka faisla: WIRE (kab core loop pe jayega) ya DELETE (kyun).
 - `tool_plugins/_whatsapp_integration/helpers/slash_commands.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
 - `tool_plugins/tools/call_subordinate.py` - WIRE - round 9 (Dec 29) - tool adapter layer: response/parallel/call_subordinate wrappers core loop pe adapt honge
 
-**Total: 154 files importing engine -> WIRE: 13, DELETE: 141**
+**Total: 154 files importing engine -> WIRE: 13 me se 3 DONE r8, 10 bache (r9: tools adapter, goal, search, notify, tool.py, parallel_tools; r10: orchestrator), DELETE: 141 (sab ho gaye r7)**
 
 Note: WIRE files abhi bhi deleted engine import karti hain aur import-broken hain jab tak unka round aata hai. Ye jaan-boojh ke rakhi hain (asli code, scratch nahi).
 
@@ -205,7 +205,7 @@ Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check h
 - `daemon/` (326 files) - PENDING-PORT - TS daemon plumbing
 - `process/` (292 files) - PENDING-PORT - appcontainer/background work TS plumbing
 - `sessions/` (255 files) - VERIFY - Python sessions (cron sessions + chat memory) hai; overlap check
-- `skills/` (249 files) - PENDING-PORT - skills landing plan (45/52) BACKLOG me; ye TS reference tab tak rahega
+- `skills/` (406 files) - PENDING-PORT - skills landing plan (45/52) BACKLOG me; batch 1 (9 skills) r8 me landed, ye TS reference tab tak rahega
 - `node-host/` (246 files) - PENDING-PORT - OpenClaw node (remote device host, auto-update) - Python core me nahi, port ke baad delete
 - `tui/` (190 files) - PENDING-PORT - TS terminal UI - Python core me TUI nahi
 - `acp/` (183 files) - VERIFY - Python acp_client.py + acp_openai_bridge hai (client side); TS acp editor-side adapter hai - check karke decide
@@ -268,7 +268,10 @@ Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check h
 - `test-fixtures/` (1 files) - VERIFY
 
 ## 5) Skills 45/52 landing plan
-52 skills node_stack me merge ho chuki hain (TS reference), 45 abhi Python core me landed nahi. Loader pehle: round 8 (Dec 28) me max/core/skills.py (SKILL.md parser + script runner + smoke test). Fir batch wise 9-9 skills: r8 batch 1, r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (Jan 1) batch 5. Har batch me: skill list, loader test, per-skill smoke, file count. Har round ke report me 52 me se kitne landed hain likha jayega.
+52 skills node_stack me TS reference ke roop me hain; core skills/ me 50 pehle se thi. Loader round 8 me wire ho gaya (ek-pethi rule: naya max/core/skills.py duplicate nahi banaya, existing agent/skill_commands.py + tools/skills_sync.py pipeline end-to-end test ki: sync seeds bundled -> MAX_HOME, scan, payload load — tests/test_skills_loader.py 4/4).
+
+**Batch 1 landed r8 (9 skills):** 1password, aurohub, bear-notes, blogwatcher, blucli, camsnap, coding-agent, control-ui, create-blobster (node_stack se copy, brand scrub clean, loader se per-skill smoke: test_batch1_skills_load). Ab 36 bache.
+Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (Jan 1) batch 5. Har batch me: skill list, loader test, per-skill smoke, file count. Har round ke report me 52 me se kitne landed hain likha jayega.
 
 ## 6) Audit fixes (m370/m371, 2026-12-27)
 
@@ -282,11 +285,11 @@ Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check h
 - `apps/desktop` (7,160) + `apps/bootstrap-installer` (53) + `apps/shared` (102) + `node_stack/apps` (4,240) - Max ka desktop/mobile app ka reference. **FAISLA: KEEP till port; desktop app port round 15+ (Jan 4+), tab tak reference, port ke baad delete.**
 - `apps/docs` (954) - upstream docs site. Max ki apni docs r8-r12 ke dauran likhi jayengi (sab user-visible product apne naam se). **FAISLA: KEEP reference; round 13 (Jan 2) pe delete jab apni docs ready hon.**
 
-**Round 8 pakka:** vector_db wire, document_query wire, scheduler wire (cron pe adapter), skills loader (max/core/skills.py) + contributors/plugin-catalog delete. Har round ka file count + test output IMPORT-PROOF.md me.
+**Round 8 DONE (Dec 27):** vector_db ✅, document_query ✅, scheduler wire ✅ (eb823dcde), skills loader ✅ + batch 1 ✅ (9 skills), contributors/plugin-catalog delete ✅ (8f6b28ee3). Proof script fail-closed + sys.path fix. Har round ka file count + test output IMPORT-PROOF.md me.
 
 **m371 fixes (2026-12-27):**
 - helpers gin-ti final: ab **160 = 79 .py + 79 .dox.md + 2 misc (AGENTS.md, cloudflare_tunnel._py)**; pehle 220 = 109 .py + 109 .dox.md + 2 misc. IMPORT-PROOF me bhi yahi likha.
 - IMPORT-PROOF.md me Python version (3.11.14) wapas + poora test output committed.
 - PORT-MAP me round 7 ka note append ho gaya.
 - BACKLOG section order theek: 1 backlog list, 2 delete pass, 3 webui/api, 4 node_stack map, 5 skills plan, 6 audit fixes.
-- Round 8 pakka: vector_db wire, document_query wire, scheduler wire (cron pe adapter), skills loader (max/core/skills.py), contributors/ + plugin-catalog/ delete.
+- Round 8 DONE (Dec 27): vector_db, document_query, scheduler wire, skills loader + batch 1, contributors/ + plugin-catalog/ delete.

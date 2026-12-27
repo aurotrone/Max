@@ -56,3 +56,26 @@ def test_load_missing_skill_returns_none(tmp_path):
         "print('missing skill -> None OK')\n"
     )
     _run_in_fresh_home(tmp_path, code)
+
+
+BATCH1 = ["1password", "aurohub", "bear-notes", "blogwatcher", "blucli", "camsnap",
+          "coding-agent", "control-ui", "create-blobster"]
+
+
+def test_batch1_skills_load_through_loader(tmp_path):
+    """Round 8 batch 1: node_stack se aaye 9 skills loader se asli load honi chahiye."""
+    code = (
+        "from tools.skills_sync import sync_skills\n"
+        "sync_skills(quiet=True)\n"
+        "from agent.skill_commands import _load_skill_payload\n"
+        "names = " + repr(BATCH1) + "\n"
+        "for name in names:\n"
+        "    res = _load_skill_payload(name)\n"
+        "    assert res is not None, f'{name} load nahi hui'\n"
+        "    payload, skill_dir, display = res\n"
+        "    assert payload.get('success'), f'{name}: {payload}'\n"
+        "    assert skill_dir is not None and (skill_dir / 'SKILL.md').exists(), f'{name}: dir missing'\n"
+        "    assert payload.get('content'), f'{name}: content khali'\n"
+        "print('BATCH1 LOADED:', ', '.join(names))\n"
+    )
+    _run_in_fresh_home(tmp_path, code)
