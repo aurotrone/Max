@@ -178,3 +178,85 @@ Plan: REST API pehle - round 13 (Jan 2), gateway ke upar HTTP layer auth token k
 
 ## 5) Skills 45/52 landing plan
 52 skills node_stack me merge ho chuki hain (TS reference), 45 abhi Python core me landed nahi. Loader pehle: round 8 (Dec 28) me max/core/skills.py (SKILL.md parser + script runner + smoke test). Fir batch wise 9-9 skills: r8 batch 1, r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (Jan 1) batch 5. Har batch me: skill list, loader test, per-skill smoke, file count. Har round ke report me 52 me se kitne landed hain likha jayega.
+
+## 4) node_stack/src port-verification map (hissa 1, 2026-12-27)
+
+Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check hota hai: feature Python core me hai to TS copy delete, nahi to PENDING-PORT. Deletion ke baad file count likhi jayegi.
+
+- `gateway/` (6135 files) - PORTED-CANDIDATE - Python gateway/ live chal raha hai (kunomax port) - TS mirror; hissa 2 me feature-by-feature check karke delete
+- `agents/` (5886 files) - VERIFY - TS agent runner implementations
+- `infra/` (3577 files) - VERIFY - TS infra - packaging/deploy pieces
+- `config/` (2093 files) - VERIFY - TS config schema vs Python config
+- `plugins/` (1798 files) - VERIFY - TS plugin runtime vs Python tool_plugins
+- `commands/` (1631 files) - VERIFY - chat commands - Python gateway commands?
+- `cli/` (1467 files) - VERIFY - Python max_cli hai; TS cli overlap check
+- `auto-reply/` (1182 files) - VERIFY - auto-reply rules - Python core me nahi dikha
+- `state/` (951 files) - VERIFY - TS state store
+- `plugin-sdk/` (818 files) - VERIFY - Python plugin system tool_plugins hai; SDK boundary reference
+- `cron/` (725 files) - VERIFY - Python cron/ (scheduler.py+runtime.py, gateway jobs) hai; TS cron ka overlap feature-by-feature check karke decide
+- `channels/` (540 files) - VERIFY - Python gateway channels (telegram/whatsapp) hai; boundary doc + transport overlap
+- `shared/` (413 files) - VERIFY - TS shared utils
+- `daemon/` (326 files) - PENDING-PORT - TS daemon plumbing
+- `process/` (292 files) - PENDING-PORT - appcontainer/background work TS plumbing
+- `sessions/` (255 files) - VERIFY - Python sessions (cron sessions + chat memory) hai; overlap check
+- `skills/` (249 files) - PENDING-PORT - skills landing plan (45/52) BACKLOG me; ye TS reference tab tak rahega
+- `node-host/` (246 files) - PENDING-PORT - OpenClaw node (remote device host, auto-update) - Python core me nahi, port ke baad delete
+- `tui/` (190 files) - PENDING-PORT - TS terminal UI - Python core me TUI nahi
+- `acp/` (183 files) - VERIFY - Python acp_client.py + acp_openai_bridge hai (client side); TS acp editor-side adapter hai - check karke decide
+- `logging/` (170 files) - VERIFY - Python logging apna hai
+- `templates/` (165 files) - PENDING-PORT - OpenClaw onboarding/agent templates
+- `system-agent/` (158 files) - VERIFY - agent-turn/approval-intent - Python core approval + agent loop hai; overlap check
+- `flows/` (151 files) - VERIFY - health-checks/channel-setup flows - Python gateway flows?
+- `worker/` (134 files) - PENDING-PORT - browser-runtime/computer-runtime (node worker) - Python browser_engine alag hai; feature check karke decide
+- `media/` (122 files) - VERIFY
+- `meeting-bot/` (105 files) - VERIFY
+- `security/` (98 files) - VERIFY
+- `talk/` (94 files) - VERIFY
+- `media-understanding/` (93 files) - VERIFY
+- `hooks/` (91 files) - VERIFY
+- `test-utils/` (86 files) - VERIFY
+- `wizard/` (76 files) - VERIFY
+- `transcripts/` (73 files) - VERIFY
+- `tts/` (66 files) - VERIFY
+- `plugin-state/` (64 files) - VERIFY
+- `update/` (63 files) - VERIFY
+- `audit/` (57 files) - VERIFY
+- `llm/` (56 files) - VERIFY
+- `utils/` (51 files) - VERIFY
+- `decisions/` (43 files) - VERIFY
+- `proxy-capture/` (41 files) - VERIFY
+- `snapshot/` (41 files) - VERIFY
+- `trajectory/` (41 files) - VERIFY
+- `status/` (35 files) - VERIFY
+- `context-engine/` (30 files) - VERIFY
+- `boards/` (28 files) - VERIFY
+- `mcp/` (28 files) - VERIFY
+- `pairing/` (26 files) - VERIFY
+- `model-catalog/` (23 files) - VERIFY
+- `routing/` (23 files) - VERIFY
+- `canvas/` (18 files) - VERIFY
+- `projects/` (17 files) - VERIFY
+- `video-generation/` (17 files) - VERIFY
+- `image-generation/` (15 files) - VERIFY
+- `chat/` (14 files) - VERIFY
+- `scripts/` (14 files) - VERIFY
+- `memory-host-sdk/` (13 files) - VERIFY
+- `session-cards/` (12 files) - VERIFY
+- `media-generation/` (11 files) - VERIFY
+- `music-generation/` (11 files) - VERIFY
+- `test-helpers/` (11 files) - VERIFY
+- `storage/` (10 files) - VERIFY
+- `memory/` (8 files) - VERIFY
+- `docs/` (7 files) - VERIFY
+- `web-search/` (7 files) - VERIFY
+- `bootstrap/` (6 files) - VERIFY
+- `model-picker/` (6 files) - VERIFY
+- `realtime-transcription/` (6 files) - VERIFY
+- `interactive/` (5 files) - VERIFY
+- `link-understanding/` (5 files) - VERIFY
+- `web-fetch/` (4 files) - VERIFY
+- `types/` (3 files) - VERIFY
+- `provider-runtime/` (2 files) - VERIFY
+- `web/` (2 files) - VERIFY
+- `compat/` (1 files) - VERIFY
+- `test-fixtures/` (1 files) - VERIFY
