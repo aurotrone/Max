@@ -1,0 +1,6 @@
+2026-12-27 13:23:58.250 +00:00 | INFO     | mindflow.tool.mcp:_initialize_and_list_tools:153 - Connected to server browser_use with tools: ['browser_exec', 'browser_screenshot']
+2026-12-27 13:23:58.252 +00:00 | INFO     | mindflow.tool.mcp:execute:27 - Executing tool: browser_screenshot
+2026-12-27 13:23:58.466 +00:00 | INFO     | mindflow.agent.toolcall:execute_tool:188 - 🔧 Activating tool: 'image_tool'...
+2026-12-27 13:23:58.467 +00:00 | INFO     | mindflow.agent.toolcall:act:151 - 🎯 Tool 'image_tool' completed its mission! Result: Observed output of cmd `image_tool` executed:
+image ready
+2026-12-27 13:23:58.471 +00:00 | INFO     | mindflow.agent.max:initialize_mcp_servers:97 - Connected to Browser Use CLI 3.0 through MCP
