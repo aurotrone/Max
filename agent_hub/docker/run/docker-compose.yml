@@ -1,0 +1,14 @@
+services:
+  agent-hub:
+    container_name: agent-hub
+    image: aurotrone/agent-hub:latest
+    volumes:
+      - ./agent-hub:/agent-hub
+    ports:
+      - "50080:80"
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
