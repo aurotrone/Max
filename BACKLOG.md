@@ -260,3 +260,17 @@ Poora src (~31.5k files) subsystem-wise map. Har hissa me subsystem deep-check h
 - `web/` (2 files) - VERIFY
 - `compat/` (1 files) - VERIFY
 - `test-fixtures/` (1 files) - VERIFY
+
+## m370 fixes (2026-12-27, round 7 audit)
+
+**Gin-ti correction (ek):** node_stack/src = **31,562 files** (map me 31,515 likha tha; **47 loose top-level files** chhoot gaye the). Top-level entries **124 = 77 subsystem dirs + 47 loose files**. 47 loose files: entry.ts, runtime.ts, index.ts, library.ts, logger.ts, logging.ts, polls.ts, poll-params.ts, utils.ts, version.ts, globals.ts, global-state.ts, param-key.ts, runtime-artifacts.ts, browser-lifecycle-cleanup.ts, docker-healthcheck.ts, dockerfile, docker-build-cache, docker-image-digests, entry.* variants + unke .test.ts + tsconfig.json. Status: sab **VERIFY** (entry/runtime/logger cluster ported-reference hai, hissa 2 me feature-check).
+
+**helpers delete ka sach:** round 7 commit ec1deed37 me helpers se **60 files gayi** (30 .py + 30 .dox.md). Pehle 220 files (111 .py + 109 .dox.md) → ab 160 (81 .py + 79 .dox.md). Commit message me "30 helpers" sirf .py ginta tha; poora sach ye hai.
+
+**apps / contributors / plugin-catalog ka faisla (date ke saath):**
+- `contributors/` (3,666 files: 3,664 emails + README + reattributed.tsv) - upstream contributors ka data, Max me koi kaam nahi, privacy/brand dono lihaz se galat. **FAISLA: DELETE round 8 (Dec 28).**
+- `plugin-catalog/` (upstream plugin catalog yamls) - Max ka plugin story tool_plugins + core loader hai; ye upstream listing hai. **FAISLA: DELETE round 8 (Dec 28).**
+- `apps/desktop` (7,160) + `apps/bootstrap-installer` (53) + `apps/shared` (102) + `node_stack/apps` (4,240) - Max ka desktop/mobile app ka reference. **FAISLA: KEEP till port; desktop app port round 15+ (Jan 4+), tab tak reference, port ke baad delete.**
+- `apps/docs` (954) - upstream docs site. Max ki apni docs r8-r12 ke dauran likhi jayengi (sab user-visible product apne naam se). **FAISLA: KEEP reference; round 13 (Jan 2) pe delete jab apni docs ready hon.**
+
+**Round 8 pakka:** vector_db wire, document_query wire, scheduler wire (cron pe adapter), skills loader (max/core/skills.py) + contributors/plugin-catalog delete. Har round ka file count + test output IMPORT-PROOF.md me.
