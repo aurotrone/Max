@@ -12,17 +12,20 @@ from datetime import datetime
 from typing import Any, Callable, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
-from langchain.schema import SystemMessage, HumanMessage
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
 from helpers import files, errors
 from helpers.print_style import PrintStyle
 from helpers.vector_db import VectorDB
-from agent import Agent
+try:
+    from agent import Agent  # kunomax core ka agent hota hai jab ho
+except ImportError:  # pragma: no cover - standalone test/tool context
+    from typing import Any as Agent
 
-from tool_plugins.plugins_document_query.helpers.fetch import FetchedDocument, fetch_public_resource
-from tool_plugins.plugins_document_query.helpers.parsers import BaseParser, get_parsers_for_mimetype
+from tool_plugins._document_query.helpers.fetch import FetchedDocument, fetch_public_resource
+from tool_plugins._document_query.helpers.parsers import BaseParser, get_parsers_for_mimetype
 
 
 DEFAULT_SEARCH_THRESHOLD = 0.5

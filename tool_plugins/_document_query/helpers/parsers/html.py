@@ -1,6 +1,6 @@
 """HTML parser using Markdownify transformer."""
 
-from tool_plugins.plugins_document_query.helpers.fetch import FetchedDocument
+from tool_plugins._document_query.helpers.fetch import FetchedDocument
 from .base import BaseParser
 
 

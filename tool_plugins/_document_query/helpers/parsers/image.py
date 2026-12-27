@@ -1,5 +1,5 @@
 """Image parser — delegates to UnstructuredLoader."""
-from tool_plugins.plugins_document_query.helpers.fetch import FetchedDocument
+from tool_plugins._document_query.helpers.fetch import FetchedDocument
 from .base import BaseParser
 from .unstructured import UnstructuredParser
 

@@ -1,12 +1,12 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 20:03 IST (2026-12-27 14:33 UTC)
+Generated: 2026-12-27 20:05 IST (2026-12-27 14:35 UTC)
 
 ## 1) File count (asal output)
 
 ```
 $ git ls-files | wc -l
-82980
+82981
 ```
 
 Round history (asli tree counts):
@@ -56,7 +56,7 @@ $ python3 -m pytest tests -q --ignore=tests/mindflow/sandbox
 The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
   warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
-.......................                                                  [100%]
+...........................                                              [100%]
 =============================== warnings summary ===============================
 ../../.local/lib/python3.11/site-packages/pydantic/_internal/_config.py:295
 ../../.local/lib/python3.11/site-packages/pydantic/_internal/_config.py:295
@@ -79,7 +79,7 @@ tests/mindflow/tools/test_browser_use_mcp.py::test_tool_images_follow_the_tool_r
     return any(getattr(self, field) for field in self.__fields__)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 7 warnings in 3.19s
+27 passed, 7 warnings in 3.14s
 ```
 
 ## 7) helpers gin-ti (m371 corrected)

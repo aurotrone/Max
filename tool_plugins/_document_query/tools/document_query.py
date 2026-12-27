@@ -5,7 +5,7 @@ from urllib.parse import unquote, urlparse
 
 from helpers.tool import Tool, Response
 from helpers.strings import truncate_text
-from tool_plugins.plugins_document_query.helpers.document_query import DocumentQueryHelper
+from tool_plugins._document_query.helpers.document_query import DocumentQueryHelper
 
 
 class DocumentQueryTool(Tool):
