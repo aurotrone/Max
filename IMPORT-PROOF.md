@@ -1,8 +1,8 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 16:14 UTC / 2026-12-27 21:44 IST
-Git commit: d3ea97602
-HEAD file count: **83,033**
+Generated: 2026-12-27 16:41 UTC / 2026-12-27 22:11 IST
+Git commit: 792cff254
+HEAD file count: **83,035** (committed state: git ls-tree HEAD se, working tree se nahi)
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## IMPORT-OK (asli check, sys.executable se)
@@ -25,7 +25,7 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## TEST SUITE (summary + per-file breakup)
 
-Result: **======================= 340 passed, 1 warning in 40.94s ========================**
+Result: **======================= 340 passed, 1 warning in 43.01s ========================**
 
 ## SUITE BREAKUP (per file, is round ka proof)
 
@@ -80,10 +80,26 @@ History: r7-era 13 (brain 6 + gateway_parse 3 + memory 4) -> r8 +18 (vector_db 6
 - agent/skill_commands.py:80 (slugify_skill_name)
 - agent/skill_commands.py:900 (split_stacked_skill_commands)
 
+## FRESH CLONE SUITE PROOF (round 9.1 se har round)
+
+Bilkul naya clone + naya venv + pip install -r requirements.txt + suite:
+
+- HEAD: 5ec91812d
+- Started: 2026-12-27 21:38 IST
+- Clone files (git ls-tree HEAD): 83,035
+- pip install -r requirements.txt: rc=0 ([notice] To update, run: python3 -m pip install --upgrade pip)
+- Fresh suite:  toward standalone integration packages.
+-     from langchain_community.vectorstores import FAISS
+- 
+- -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- 340 passed, 1 warning in 51.59s (rc=0, 139s total)
+
+Fail-closed: txt missing, FAIL, ya SHA stale par proof nahi banti.
+
 ## DEPENDENCIES (pyproject = source of truth)
 
-- Pins: **32** (pyproject.toml se parse kiya, script khud ginta hai)
-- List: pydantic, pydantic_core, mcp, faiss-cpu, langchain, langchain-core, langchain-community, langchain-classic, langchain-protocol, langchain-text-splitters, pypdf, pypdfium2, beautifulsoup4, webcolors, simpleeval, nest-asyncio, crontab, python-dotenv, pytz, ruamel.yaml, numpy, requests, aiohttp, httpx, regex, tiktoken, openpyxl, psutil, openai, fastapi, uvicorn, snowballstemmer
+- Pins: **33** (pyproject.toml se parse kiya, script khud ginta hai)
+- List: pydantic, pydantic_core, mcp, faiss-cpu, langchain, langchain-core, langchain-community, langchain-classic, langchain-protocol, langchain-text-splitters, pypdf, pypdfium2, beautifulsoup4, webcolors, simpleeval, nest-asyncio, crontab, python-dotenv, pytz, ruamel.yaml, numpy, requests, aiohttp, httpx, regex, tiktoken, openpyxl, psutil, openai, cryptography, fastapi, uvicorn, snowballstemmer
 - requirements.txt: 843e666a1037 (sirf pointer: -e .[test])
 - test extras: pytest==9.2.0, pytest-asyncio==1.5.0 ([project.optional-dependencies])
 - fresh install proof: scripts/fresh_install_proof.txt (venv install + suite green)
