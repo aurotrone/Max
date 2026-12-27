@@ -1,8 +1,8 @@
 # IMPORT-PROOF (script se generate: scripts/generate_proof.py)
 
-Generated: 2026-12-27 15:00 UTC / 2026-12-27 20:30 IST
-Git commit: d05b7afa3
-HEAD file count: **83,003**
+Generated: 2026-12-27 15:01 UTC / 2026-12-27 20:31 IST
+Git commit: 0dd3b6f6d
+HEAD file count: **83,004**
 Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## IMPORT-OK (asli check, sys.executable se)
@@ -24,7 +24,7 @@ Working tree: clean (sirf IMPORT-PROOF.md update hoga, wahi expected)
 
 ## TEST SUITE (poori list, pytest -v)
 
-Result: **======================== 36 passed, 1 warning in 12.74s ========================**
+Result: **======================== 36 passed, 1 warning in 12.62s ========================**
 
 - tests/test_brain.py::BrainTests::test_agent_start_failure_falls_back PASSED [  2%]
 - tests/test_brain.py::BrainTests::test_agent_turn_failure_falls_back PASSED [  5%]
@@ -66,8 +66,43 @@ Result: **======================== 36 passed, 1 warning in 12.74s ==============
 ## SKILLS LOADER: asal code path
 
 - agent/skill_commands.py:? (get_tool_definitions - skills scan)
-- agent/skill_commands.py (module) MAX_HOME=?
+- agent/skill_commands.py (module) MAX_HOME=-
+- tools/skills_sync.py:470 (atomic_write_text)
+- tools/skills_sync.py:1204 (dataclass)
+- tools/skills_sync.py:200 (dir_hash)
+- tools/skills_sync.py:368 (field)
+- tools/skills_sync.py:730 (get_bundled_skills_dir)
+- tools/skills_sync.py:250 (get_max_home)
+- tools/skills_sync.py:725 (get_optional_skills_dir)
+- tools/skills_sync.py:38 (is_excluded_skill_path)
+- tools/skills_sync.py:267 (local_reference_additions)
+- tools/skills_sync.py:241 (read_reference_inventory)
+- tools/skills_sync.py:252 (read_skill_name)
+- tools/skills_sync.py:262 (reference_paths)
 - tools/skills_sync.py:502 (sync_skills)
+- tools/skills_sync.py:254 (write_reference_inventory)
+- agent/skill_commands.py:193 (ambiguous_skill_label)
+- agent/skill_commands.py:991 (build_preloaded_skills_prompt)
+- agent/skill_commands.py:881 (build_skill_invocation_message)
+- agent/skill_commands.py:921 (build_stacked_skill_invocation_message)
+- agent/skill_commands.py:59 (can_read_skills)
+- agent/skill_commands.py:1812 (extract_user_instruction_from_skill_message)
+- agent/skill_commands.py:211 (format_missing_skills)
+- agent/skill_commands.py:791 (get_interactive_skill_commands)
+- agent/skill_commands.py:701 (get_plugin_skill_commands)
+- agent/skill_commands.py:645 (get_skill_commands)
+- agent/skill_commands.py:693 (invalidate_plugin_skill_commands)
+- agent/skill_commands.py:145 (preprocess_skill_content)
+- agent/skill_commands.py:687 (published_skill_signature)
+- agent/skill_commands.py:819 (reload_skills)
+- agent/skill_commands.py:1019 (resolve_auto_load_skills)
+- agent/skill_commands.py:860 (resolve_skill_command_key)
+- agent/skill_commands.py:452 (scan_skill_commands)
+- agent/skill_commands.py:367 (skill_command_collision_note)
+- agent/skill_commands.py:682 (skill_commands_reload_generation)
+- agent/skill_commands.py:106 (skills_loaded_by_scaffold)
+- agent/skill_commands.py:80 (slugify_skill_name)
+- agent/skill_commands.py:900 (split_stacked_skill_commands)
 
 ## DEPENDENCIES (scheduler declared + fresh install)
 
