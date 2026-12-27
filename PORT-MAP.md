@@ -56,3 +56,11 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 2. kun-zero plugins + auro-mind flows + use-me browser
 3. aurotrone extensions/skills bridge
 Har batch ka report Aarav ko source ke naam ke saath.
+
+
+Round 2 (consolidation, one-pethi rules) started 2026-12-27 evening:
+- common core dedupe: agent loop/tools/providers/approval stay as the single kunomax-based core at repo root
+- browser engine: use_me is the single engine (kunomax browser session files keep only what the core runtime needs)
+- Max's own brain/memory/telegram gateway (max/) wires into the core runtime; NVIDIA provider stays the live-tested one
+- subtrees delete feature-by-feature once their unique features land and tests pass
+- license audit recorded in SOURCE-RECORD.md; attributions in THIRD_PARTY_NOTICES.md

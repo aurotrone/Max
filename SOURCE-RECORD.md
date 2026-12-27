@@ -11,3 +11,12 @@ Verified: 2026-12-27T10:56:02+00:00 UTC. Each row is a fresh read of the local c
 | kunomax | https://github.com/aaravjaat72-hash/kunomax | `5b6a99a7e61d` | 32823 | 451M | yes |
 
 Provenance and absorption rules live in the owner record; nothing here links Max's name to any upstream brand.
+
+## License audit (2026-12-27)
+
+All five source crates are MIT at their base. A keyword scan (AGPL, PolyForm,
+Affero, SSPL, EUPL) across all five subtrees found no license grant of those
+families; the only genuine hit is a documentation note about the Lightpanda
+browser engine (adapter MIT, engine AGPL and not vendored here). The rest were
+false positives from identifiers like "sourceUpload" (EUPL substring) and test
+fixtures. Attribution for the MIT sources lives in THIRD_PARTY_NOTICES.md.
