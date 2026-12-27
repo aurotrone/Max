@@ -1,11 +1,56 @@
-FRESH INSTALL PROOF (2026-12-27, IST)
-- Naya venv: python3 -m venv /tmp/maxvenv3 (Python 3.11.14)
-- pip install -r requirements.txt: SUCCESS (rc=0), koi error nahi
-  (pehli koshish fail thi: mcp-types 2.4.1 pydantic>=2.12 mangta tha jabki
-   repo pydantic 2.10.6 pe hai; mcp-types aur pydantic-settings dono
-   transitive hain, requirements se hata diye. pytz aur ruamel.yaml
-   tests ki zaroorat thi, add kiye.)
-- Fresh venv me suite: 36 passed in 12.84s
-  (/tmp/maxvenv3/bin/python -m pytest tests -q)
-- Yaad rahe: scheduler ki dependency crontab==1.0.1 requirements.txt me
-  declared hai (round 8 ka scheduler helpers/task_scheduler.py isi pe hai).
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+=== install done: 2026-12-27T15:24:10Z (UTC) ===
+Could not import tool module tools.connectors.tool: No module named 'fastapi'
+import OK: run_agent, max, max.core.brain, tools.knowledge_tools, helpers.vector_db
+plugins: anyio-4.16.0, langsmith-0.18.3, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 38 items
+
+tests/test_brain.py::BrainTests::test_agent_start_failure_falls_back PASSED [  2%]
+tests/test_brain.py::BrainTests::test_agent_turn_failure_falls_back PASSED [  5%]
+tests/test_brain.py::BrainTests::test_core_reply_used PASSED             [  7%]
+tests/test_brain.py::BrainTests::test_empty_text PASSED                  [ 10%]
+tests/test_brain.py::BrainTests::test_provider_failure_falls_back PASSED [ 13%]
+tests/test_brain.py::BrainTests::test_start PASSED                       [ 15%]
+tests/test_document_query.py::test_parsers_registry PASSED               [ 18%]
+tests/test_document_query.py::test_text_parser_real_file PASSED          [ 21%]
+tests/test_document_query.py::test_split_text_chunking PASSED            [ 23%]
+tests/test_document_query.py::test_module_exports PASSED                 [ 26%]
+tests/test_e2e_brain.py::test_brain_knowledge_end_to_end PASSED          [ 28%]
+tests/test_e2e_brain.py::test_brain_document_query_end_to_end PASSED     [ 31%]
+tests/test_gateway_parse.py::GatewayTests::test_brain_greets_start PASSED [ 34%]
+tests/test_gateway_parse.py::GatewayTests::test_parse_ignores_non_text PASSED [ 36%]
+tests/test_gateway_parse.py::GatewayTests::test_parse_update_message PASSED [ 39%]
+tests/test_knowledge_tools.py::test_tools_registered_in_core_registry PASSED [ 42%]
+tests/test_knowledge_tools.py::test_knowledge_add_search_live_dispatch PASSED [ 44%]
+tests/test_knowledge_tools.py::test_knowledge_delete_live_dispatch PASSED [ 47%]
+tests/test_knowledge_tools.py::test_document_query_live_dispatch_real_file PASSED [ 50%]
+tests/test_knowledge_tools.py::test_dispatch_errors_normalized PASSED    [ 52%]
+tests/test_memory.py::MemoryTests::test_clear PASSED                     [ 55%]
+tests/test_memory.py::MemoryTests::test_roundtrip_and_limit PASSED       [ 57%]
+tests/test_memory.py::ToolTests::test_brain_forget PASSED                [ 60%]
+tests/test_memory.py::ToolTests::test_help_lists_core_toolsets PASSED    [ 63%]
+tests/test_skills_loader.py::test_sync_seeds_bundled_and_scan_finds_them PASSED [ 65%]
+tests/test_skills_loader.py::test_load_skill_payload_reads_real_skill PASSED [ 68%]
+tests/test_skills_loader.py::test_load_missing_skill_returns_none PASSED [ 71%]
+tests/test_skills_loader.py::test_batch1_skills_load_through_loader PASSED [ 73%]
+tests/test_task_scheduler.py::test_task_schedule_crontab PASSED          [ 76%]
+tests/test_task_scheduler.py::test_scheduled_task_next_run PASSED        [ 78%]
+tests/test_task_scheduler.py::test_task_plan_flow PASSED                 [ 81%]
+tests/test_task_scheduler.py::test_scheduler_list_roundtrip PASSED       [ 84%]
+tests/test_vector_db.py::test_import PASSED                              [ 86%]
+tests/test_vector_db.py::test_insert_and_search PASSED                   [ 89%]
+tests/test_vector_db.py::test_search_threshold_filters_noise PASSED      [ 92%]
+tests/test_vector_db.py::test_metadata_filter_search PASSED              [ 94%]
+tests/test_vector_db.py::test_delete_documents PASSED                    [ 97%]
+tests/test_vector_db.py::test_format_and_normalizer PASSED               [100%]
+
+=============================== warnings summary ===============================
+helpers/vector_db.py:2
+  /workspace/max-build/repo/helpers/vector_db.py:2: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.vectorstores import FAISS
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 38 passed, 1 warning in 21.85s ========================
