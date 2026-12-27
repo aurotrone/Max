@@ -91,10 +91,8 @@ def main():
         import agent.skill_commands as sc
         import tools.skills_sync as ss
         skill_path = [
-            f"- agent/skill_commands.py:{inspect.getsourcelines(sc.get_tool_definitions)[1] if hasattr(sc, 'get_tool_definitions') else '?'}"
-            f" (get_tool_definitions - skills scan)",
+            f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '-')}",
         ]
-        skill_path.append(f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '-')}")
         for fn in sorted(n for n in dir(ss) if not n.startswith("_")):
             obj = getattr(ss, fn)
             if inspect.isfunction(obj):
