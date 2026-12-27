@@ -293,3 +293,7 @@ Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (J
 - PORT-MAP me round 7 ka note append ho gaya.
 - BACKLOG section order theek: 1 backlog list, 2 delete pass, 3 webui/api, 4 node_stack map, 5 skills plan, 6 audit fixes.
 - Round 8 DONE (Dec 27): vector_db, document_query, scheduler wire, skills loader + batch 1, contributors/ + plugin-catalog/ delete.
+## Round 8.1 DONE (Dec 27, m376 fixes)
+- knowledge + document_query tools **core loop me live wire** (m376 #5): tools/knowledge_tools.py registry me registered (is_async=True, string-result contract ke hisab se JSON string return), _TOOL_MODULES me add. 5/5 tests live registry.dispatch pe (real faiss + asli file): tests/test_knowledge_tools.py.
+- requirements.txt declared (m376 #3): 24 direct pinned deps, crontab==1.0.1 (scheduler ki dependency) included. Fresh venv install + 36 tests green: scripts/fresh_install_proof.txt. Note: mcp-types/pydantic-settings transitive hain (mcp-types pydantic>=2.12 mangta tha), requirements me nahi.
+- generate_proof.py v2 fail-closed (m376 #1/#2/#4/#7): clean-tree guard (sirf IMPORT-PROOF.md chal sakta hai), file count **HEAD tree** se (aakhri commit ke baad hi generate), pytest -v se **har test ka naam** purani "31 tests" wali list ki jagah, skills loader ka asal code path (file:line, agent/skill_commands.py + tools/skills_sync.py inspect se), imports asli sys.executable se (helpers.vector_db + tools.knowledge_tools bhi shamil).

@@ -1,0 +1,11 @@
+FRESH INSTALL PROOF (2026-12-27, IST)
+- Naya venv: python3 -m venv /tmp/maxvenv3 (Python 3.11.14)
+- pip install -r requirements.txt: SUCCESS (rc=0), koi error nahi
+  (pehli koshish fail thi: mcp-types 2.4.1 pydantic>=2.12 mangta tha jabki
+   repo pydantic 2.10.6 pe hai; mcp-types aur pydantic-settings dono
+   transitive hain, requirements se hata diye. pytz aur ruamel.yaml
+   tests ki zaroorat thi, add kiye.)
+- Fresh venv me suite: 36 passed in 12.84s
+  (/tmp/maxvenv3/bin/python -m pytest tests -q)
+- Yaad rahe: scheduler ki dependency crontab==1.0.1 requirements.txt me
+  declared hai (round 8 ka scheduler helpers/task_scheduler.py isi pe hai).

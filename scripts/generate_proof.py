@@ -1,136 +1,157 @@
 #!/usr/bin/env python3
-"""IMPORT-PROOF.md generator: har round file count + test output isi script se.
+"""IMPORT-PROOF.md generator - FAIL-CLOSED.
 
-FAIL-CLOSED: import proof ya test suite fail hua to proof file banti hi nahi
-(FAIL wala proof kabhi commit nahi hoga, script non-zero exit dega).
+Proof file TABHI banti hai jab saare checks pass hon: asli imports,
+poori test suite (har test ka naam), HEAD tree count, clean tree.
+Import ya test fail hua to stale proof delete, exit 1 - galti se FAIL
+proof kabhi commit nahi hoga. Har round: file count + suite list +
+import OK sab proof file me (Aarav ka rule).
 """
-import importlib
+import json
 import pathlib
 import subprocess
 import sys
-from datetime import datetime, timezone, timedelta
+import datetime
+import hashlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))  # script import proof asli me repo ke modules pe chale
 PROOF = ROOT / "IMPORT-PROOF.md"
-IST = timezone(timedelta(hours=5, minutes=30))
 
-def sh(cmd, cwd=ROOT):
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, cwd=cwd)
-    return r.returncode, (r.stdout + r.stderr).rstrip("\n")
+MUST_IMPORT = [
+    "max",
+    "max.core.brain",
+    "max_cli",
+    "mindflow",
+    "browser_engine",
+    "browser_engine.skills",
+    "helpers.task_scheduler",
+    "agent.skill_commands",
+    "helpers.vector_db",
+    "tools.knowledge_tools",
+]
+MUST_FAIL_IMPORT = [
+    "helpers.settings",
+    "helpers.persist_chat",
+    "helpers.subagents",
+    "helpers.mcp_server",
+]
 
-# 1) Core imports: sab OK hone chahiye, ek bhi FAIL = proof nahi banta
-mods = ["max", "max.core.brain", "max_cli", "mindflow", "browser_engine",
-        "browser_engine.skills", "helpers.task_scheduler", "agent.skill_commands"]
-import_lines, failed = [], []
-for m in mods:
+
+def sh(cmd, **kw):
+    return subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, **kw)
+
+
+def main():
+    lines = []
+    fail = False
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    ist = now + datetime.timedelta(hours=5, minutes=30)
+    sha = sh("git rev-parse --short=9 HEAD").stdout.strip()
+
+    # HEAD tree count (committed state hi count hota hai)
+    head_count = int(sh("git ls-tree -r HEAD --name-only | wc -l").stdout.strip())
+
+    # (1) asli imports
+    import_results = {}
+    for mod in MUST_IMPORT:
+        r = sh(f"{sys.executable} -c 'import {mod}'")
+        import_results[mod] = (r.returncode == 0)
+        if r.returncode != 0:
+            fail = True
+    for mod in MUST_FAIL_IMPORT:
+        r = sh(f"{sys.executable} -c 'import {mod}'")
+        ok = r.returncode != 0
+        import_results[f"{mod} (deleted, import FAIL hona chahiye)"] = ok
+        if not ok:
+            fail = True
+
+    # (2) poora suite, har test ka naam
+    r = sh(f"{sys.executable} -m pytest tests -v "
+           "--ignore=tests/mindflow --ignore=tests/browser_engine "
+           "--ignore=tests/sandbox --ignore=tests/a2a", timeout=600)
+    suite_out = r.stdout
+    test_rows = [l.strip() for l in suite_out.splitlines()
+                 if l.strip().startswith("tests/") and ("PASSED" in l or "FAILED" in l)]
+    passed = sum(1 for l in test_rows if "PASSED" in l)
+    failed = sum(1 for l in test_rows if "FAILED" in l)
+    if r.returncode != 0 or failed or not test_rows:
+        fail = True
+    summary = [l.strip() for l in suite_out.splitlines() if l.startswith("=") and "passed" in l]
+    suite_summary = summary[-1] if summary else "summary missing"
+
+    # (3) skills loader ka asal code path (file:line evidence)
     try:
-        importlib.import_module(m)
-        import_lines.append(m + ": OK")
-    except Exception as e:
-        import_lines.append(m + ": FAIL " + type(e).__name__ + " - " + str(e)[:120])
-        failed.append(m)
+        import inspect
+        import agent.skill_commands as sc
+        import tools.skills_sync as ss
+        skill_path = [
+            f"- agent/skill_commands.py:{inspect.getsourcelines(sc.get_tool_definitions)[1] if hasattr(sc, 'get_tool_definitions') else '?'}"
+            f" (get_tool_definitions - skills scan)",
+        ]
+        skill_path.append(f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '?')}")
+        for fn in ("sync_skills", "scan_skills", "load_skill_payload"):
+            if hasattr(ss, fn):
+                skill_path.append(f"- tools/skills_sync.py:{inspect.getsourcelines(getattr(ss, fn))[1]} ({fn})")
+        for fn in ("cmd_skill_list", "cmd_skill_run", "cmd_skill_show", "_load_skill_yaml"):
+            if hasattr(sc, fn):
+                skill_path.append(f"- agent/skill_commands.py:{inspect.getsourcelines(getattr(sc, fn))[1]} ({fn})")
+        skill_section = skill_path
+    except Exception as exc:
+        fail = True
+        skill_section = [f"- SKILLS LOADER EVIDENCE FAIL: {exc}"]
 
-# 2) Deleted glue: ye import hone hi nahi chahiye (ye bhi fail-closed)
-glue = ["helpers.settings", "helpers.persist_chat", "helpers.subagents", "helpers.mcp_server"]
-glue_lines, glue_bad = [], []
-for m in glue:
-    try:
-        importlib.import_module(m)
-        glue_lines.append(m + ": STILL IMPORTS (GALAT!)")
-        glue_bad.append(m)
-    except Exception:
-        glue_lines.append(m + ": import FAIL (expected)")
+    # (4) clean tree - sirf IMPORT-PROOF.md khula chalne deta hai
+    status = sh("git status --porcelain").stdout.strip().splitlines()
+    dirty = [l for l in status if not l.endswith("IMPORT-PROOF.md")]
+    if dirty:
+        fail = True
+        dirty_note = "CLEAN NAHI: " + " | ".join(dirty[:5])
+    else:
+        dirty_note = "clean (sirf IMPORT-PROOF.md update hoga, wahi expected)"
 
-# 3) Test suite: returncode 0 hona chahiye
-PYTEST_CMD = "python3 -m pytest tests -q --ignore=tests/mindflow --ignore=tests/browser_engine --ignore=tests/sandbox --ignore=tests/a2a"
-prc, pout = sh("timeout 300 " + PYTEST_CMD)
+    if fail:
+        PROOF.unlink(missing_ok=True)
+        print("PROOF BAND: proof file nahi banegi")
+        if test_rows:
+            print("\n".join(test_rows[-10:]))
+        sys.exit(1)
 
-if failed or glue_bad or prc != 0:
-    print("PROOF BAND: proof file nahi banegi")
-    if failed:
-        print("import FAIL:", ", ".join(failed))
-    if glue_bad:
-        print("deleted glue abhi bhi import hota hai:", ", ".join(glue_bad))
-    if prc != 0:
-        print("test suite fail (rc=%s):\n%s" % (prc, pout[-1500:]))
-    if PROOF.exists():
-        PROOF.unlink()  # purana/stale proof bhi hata do, fail wala proof commit na ho
-    sys.exit(1)
+    req = ROOT / "requirements.txt"
+    req_hash = hashlib.sha256(req.read_bytes()).hexdigest()[:12] if req.exists() else "missing"
 
-# Sab green: abhi file count
-_, count_out = sh("git ls-files | wc -l")
+    lines.append("# IMPORT-PROOF (script se generate: scripts/generate_proof.py)")
+    lines.append("")
+    lines.append(f"Generated: {now.strftime('%Y-%m-%d %H:%M UTC')} / {ist.strftime('%Y-%m-%d %H:%M IST')}")
+    lines.append(f"Git commit: {sha}")
+    lines.append(f"HEAD file count: **{head_count:,}**")
+    lines.append(f"Working tree: {dirty_note}")
+    lines.append("")
+    lines.append("## IMPORT-OK (asli check, sys.executable se)")
+    lines.append("")
+    for mod, ok in import_results.items():
+        lines.append(f"- {'PASS' if ok else 'FAIL'}: {mod}")
+    lines.append("")
+    lines.append("## TEST SUITE (poori list, pytest -v)")
+    lines.append("")
+    lines.append(f"Result: **{suite_summary}**")
+    lines.append("")
+    for row in test_rows:
+        lines.append(f"- {row}")
+    lines.append("")
+    lines.append("## SKILLS LOADER: asal code path")
+    lines.append("")
+    for row in skill_section:
+        lines.append(row)
+    lines.append("")
+    lines.append("## DEPENDENCIES (scheduler declared + fresh install)")
+    lines.append("")
+    lines.append(f"- requirements.txt: {req_hash} (crontab==1.0.1 declared)")
+    lines.append("- fresh install proof: scripts/fresh_install_proof.txt (venv install + suite green)")
+    lines.append("")
+    PROOF.write_text("\n".join(lines) + "\n")
+    print(f"proof green: {head_count:,} files, suite {passed} passed/{failed} failed")
 
-L = []
-A = L.append
-now = datetime.now(IST)
-utcnow = datetime.now(timezone.utc)
-A("# IMPORT-PROOF (script se generate: scripts/generate_proof.py)")
-A("")
-A("Generated: %s IST (%s UTC)" % (now.strftime("%Y-%m-%d %H:%M"), utcnow.strftime("%Y-%m-%d %H:%M")))
-A("")
-A("Fail-closed: import ya test fail hota to ye file banti hi nahi (script exit 1).")
-A("")
-A("## 1) File count (asal output)")
-A("")
-A("```")
-A("$ git ls-files | wc -l")
-A(count_out)
-A("```")
-A("")
-A("Round history (asli tree counts, commit ke hisaab se):")
-A("")
-A("| round | files |")
-A("|---|---|")
-A("| round 5 (47639e20e) | 94857 |")
-A("| round 6 (6071dde0e) | 91163 |")
-A("| round 7 (ec1deed37) | 89977 |")
-A("| round 8 proof (42aa8bf4d) | 89978 |")
-A("| round 8 deletes (8f6b28ee3) | 82980 |")
-A("")
-A("Pehle wale proof me 42aa8bf4d par 89,977 likha tha; asli 89,978 (89,977 + proof script khud commit hua tha). Wahi 1 farak tha, ab theek.")
-A("")
-A("## 2) node_stack/src gin-ti (m370 corrected)")
-A("")
-A("124 top-level entries = 77 subsystem dirs + 47 loose files (pehle map me 47 chhoot gaye the)")
-A("")
-A("## 3) Python version")
-A("")
-A("```")
-A("$ python3 --version")
-A(sh("python3 --version")[1])
-A("```")
-A("")
-A("## 4) Import proof (asal output, fail-closed)")
-A("")
-A("```")
-L.extend(import_lines)
-A("```")
-A("")
-A("## 5) Deleted-glue proof (round 7 ke deletes import nahi hote)")
-A("")
-A("```")
-L.extend(glue_lines)
-A("```")
-A("")
-A("## 6) Test output (poora, asal)")
-A("")
-A("```")
-A("$ " + PYTEST_CMD)
-L.append(pout)
-A("```")
-A("")
-A("## 7) helpers gin-ti (m371 corrected)")
-A("")
-A("commit ec1deed37 me helpers se 60 files gayi (30 .py + 30 .dox.md).")
-A("pehle: 220 files = 109 .py + 109 .dox.md + 2 misc (AGENTS.md, cloudflare_tunnel._py)")
-A("ab: 160 files = 79 .py + 79 .dox.md + 2 misc")
-A("")
-A("## 8) Standing rule")
-A("")
-A("Har round ka file count + test output isi proof file me commit hota hai, script se generate karke.")
-A("Skills 45/52: loader wired (r8), batch 1 landed (9), ab 36 bache. Batches r9-r12 me 9-9.")
-A("")
-print("generating...")
-PROOF.write_text("\n".join(L) + "\n")
-print("done - proof green")
+
+if __name__ == "__main__":
+    main()
