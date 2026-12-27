@@ -1,8 +1,9 @@
-HEAD: a6592ebbd
-Started: 2026-12-27 21:33 IST
-Clone files (git ls-tree HEAD): 83,034
+HEAD: 5ec91812d
+Started: 2026-12-27 21:38 IST
+Clone files (git ls-tree HEAD): 83,035
 pip install -r requirements.txt: rc=0 ([notice] To update, run: python3 -m pip install --upgrade pip)
-Fresh suite: est_plugin_class_tools.py::test_call_subordinate_run_and_continue
-ERROR tests/test_plugin_class_tools.py::test_call_subordinate_empty_message_errors
-1 failed, 330 passed, 1 warning, 9 errors in 35.72s (rc=1, 125s total)
-FAIL: suite green nahi hui
+Fresh suite:  toward standalone integration packages.
+    from langchain_community.vectorstores import FAISS
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+340 passed, 1 warning in 51.59s (rc=0, 139s total)

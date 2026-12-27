@@ -117,6 +117,30 @@ def main():
     else:
         dirty_note = "clean (sirf IMPORT-PROOF.md update hoga, wahi expected)"
 
+    # (5) fresh clone suite proof (round 9.1): naya clone + naya venv +
+    # requirements install + suite green. scripts/fresh_clone_proof.txt me.
+    fresh_txt = ROOT / "scripts" / "fresh_clone_proof.txt"
+    fresh_sha = None
+    if not fresh_txt.exists():
+        fail = True
+        fail_reasons.append("fresh clone proof txt missing: scripts/fresh_clone_proof.py chalao")
+    else:
+        ftext = fresh_txt.read_text()
+        if "FAIL" in ftext or "passed" not in ftext:
+            fail = True
+            fail_reasons.append("fresh clone proof txt me FAIL ya suite summary nahi")
+        for fl in ftext.splitlines():
+            if fl.startswith("HEAD: "):
+                fresh_sha = fl.split(": ", 1)[1].strip()
+        if fresh_sha:
+            anc = sh(f"git merge-base --is-ancestor {fresh_sha} HEAD")
+            if anc.returncode != 0:
+                fail = True
+                fail_reasons.append(f"fresh clone proof stale: txt HEAD {fresh_sha} ab HEAD ka ancestor nahi (dobra chalao)")
+        else:
+            fail = True
+            fail_reasons.append("fresh clone proof txt me HEAD line nahi")
+
     if fail:
         PROOF.unlink(missing_ok=True)
         print("PROOF BAND: proof file nahi banegi")
@@ -133,7 +157,8 @@ def main():
     lines.append("")
     lines.append(f"Generated: {now.strftime('%Y-%m-%d %H:%M UTC')} / {ist.strftime('%Y-%m-%d %H:%M IST')}")
     lines.append(f"Git commit: {sha}")
-    lines.append(f"HEAD file count: **{head_count:,}**")
+    lines.append(f"HEAD file count: **{head_count:,}**"
+                 " (committed state: git ls-tree HEAD se, working tree se nahi)")
     lines.append(f"Working tree: {dirty_note}")
     lines.append("")
     lines.append("## IMPORT-OK (asli check, sys.executable se)")
@@ -172,6 +197,15 @@ def main():
     lines.append("")
     for row in skill_section:
         lines.append(row)
+    lines.append("")
+    lines.append("## FRESH CLONE SUITE PROOF (round 9.1 se har round)")
+    lines.append("")
+    lines.append("Bilkul naya clone + naya venv + pip install -r requirements.txt + suite:")
+    lines.append("")
+    for fl in fresh_txt.read_text().splitlines():
+        lines.append(f"- {fl}")
+    lines.append("")
+    lines.append("Fail-closed: txt missing, FAIL, ya SHA stale par proof nahi banti.")
     lines.append("")
     lines.append("## DEPENDENCIES (pyproject = source of truth)")
     lines.append("")
