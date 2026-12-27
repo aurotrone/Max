@@ -333,7 +333,7 @@ Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (J
 - `agent/system_prompt.py` me `_goal_part()`: hermes _50_include_goal extension ka core-loop version - active goal volatile tier me, template `prompts/agent.extras.goal.md` (khud likha, hermes prompts tree source me nahi mila).
 - `prompts/fw.notify_user.notification_sent.md` (khud likha, hermes prompts tree nahi mila).
 - `helpers/state_monitor_integration.py`: webui/state push r13 ke liye graceful seam.
-- **Skills batch 2 (9):** create-template, creative-project, diagram-maker, eightctl, gemini, gh-issues, gifgrep, github, gog (node_stack/skills se copy; brand scrub 0 hits; loader se asli load: test_batch2_skills_load). **Ab 18/52 landed, 27 bache** (batch 3 r10).
+- **Skills batch 2 (9):** create-template, creative-project, diagram-maker, eightctl, gemini, gh-issues, gifgrep, github, gog (node_stack/skills se copy; brand scrub 0 hits; loader se asli load: test_batch2_skills_load). **Ab 18/52 landed** (batch 1 + 2, sab node_stack/skills se, brand scrub clean). Plan 45/52 hai: 45 target me 27 bache (batch 3 r10, batch 4 r11, batch 5 r12). 52 poore karne par 34 bache honge; 7 (52-45) plan ke bahar hain (unme se kaun chhodne hain, r10 me decide).
 
 **6) Proof:** file count + suite breakup + import OK IMPORT-PROOF.md me (generate_proof.py v2 fail-closed).
 
