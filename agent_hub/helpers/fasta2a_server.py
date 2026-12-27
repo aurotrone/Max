@@ -74,7 +74,7 @@ def _enable_streaming_capability(agent_card_body: bytes) -> bytes:
     return json.dumps(agent_card, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-class Agent HubFastA2A(FastA2A):  # type: ignore[misc]
+class AgentHubFastA2A(FastA2A):  # type: ignore[misc]
     """FastA2A app with Agent Hub defaults layered over library defaults."""
 
     async def _agent_card_endpoint(self, request: Request) -> StarletteResponse:
@@ -84,7 +84,7 @@ class Agent HubFastA2A(FastA2A):  # type: ignore[misc]
         return StarletteResponse(content=body, media_type="application/json")
 
 
-class Agent HubWorker(Worker):  # type: ignore[misc]
+class AgentHubWorker(Worker):  # type: ignore[misc]
     """Agent Hub implementation of FastA2A Worker."""
 
     def __init__(self, broker, storage):
@@ -265,7 +265,7 @@ class DynamicA2AProxy:
             }
 
             # Create new FastA2A app with proper thread safety
-            new_app = Agent HubFastA2A(  # type: ignore
+            new_app = AgentHubFastA2A(  # type: ignore
                 storage=storage,
                 broker=broker,
                 name="Agent Hub",
@@ -283,7 +283,7 @@ class DynamicA2AProxy:
             # Store for later lazy startup (needs active event-loop)
             self._storage = storage  # type: ignore[attr-defined]
             self._broker = broker  # type: ignore[attr-defined]
-            self._worker = Agent HubWorker(broker=broker, storage=storage)  # type: ignore[attr-defined]
+            self._worker = AgentHubWorker(broker=broker, storage=storage)  # type: ignore[attr-defined]
 
             # Atomic update of the app
             self.app = new_app

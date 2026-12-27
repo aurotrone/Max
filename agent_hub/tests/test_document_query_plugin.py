@@ -204,7 +204,7 @@ def test_fetch_http_preserves_public_redirects_and_request_compatibility(monkeyp
         lambda _hostname: (ipaddress.ip_address("93.184.216.34"),),
     )
     monkeypatch.setattr(network_helper.requests, "Session", FakeSession)
-    monkeypatch.setenv("USER_AGENT", "Agent HubTest")
+    monkeypatch.setenv("USER_AGENT", "AgentHubTest")
 
     fetched = run_async(
         fetch_public_resource(
@@ -228,7 +228,7 @@ def test_fetch_http_preserves_public_redirects_and_request_compatibility(monkeyp
     )
     assert all(kwargs["timeout"] == (2.0, 2.0) for _url, kwargs, _trust_env in calls)
     assert all(
-        kwargs["headers"] == {"User-Agent": "Agent HubTest"}
+        kwargs["headers"] == {"User-Agent": "AgentHubTest"}
         for _url, kwargs, _trust_env in calls
     )
 

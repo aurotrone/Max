@@ -44,8 +44,8 @@ _META_TARGET_RE = re.compile(
 )
 
 
-type ToggleState = Literal["enabled", "disabled"]
-type CallerContext = Literal["ui", "agent", "api"]
+ToggleState = Literal["enabled", "disabled"]
+CallerContext = Literal["ui", "agent", "api"]
 
 
 class PluginAssetFile(TypedDict):

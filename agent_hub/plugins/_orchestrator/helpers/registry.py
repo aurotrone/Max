@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from plugins._orchestrator.helpers.adapters.agent_hub import Agent HubAdapter
+from plugins._orchestrator.helpers.adapters.agent_hub import AgentHubAdapter
 from plugins._orchestrator.helpers.adapters.base import TerminalAgentAdapter
 from plugins._orchestrator.helpers.adapters.claude import ClaudeCodeAdapter
 from plugins._orchestrator.helpers.adapters.codex import CodexAdapter
@@ -16,7 +16,7 @@ from plugins._orchestrator.helpers.adapters.opencode import OpenCodeAdapter
 _ADAPTERS: dict[str, TerminalAgentAdapter] = {
     adapter.id: adapter
     for adapter in (
-        Agent HubAdapter(),
+        AgentHubAdapter(),
         CodexAdapter(),
         ClaudeCodeAdapter(),
         CursorCliAdapter(),

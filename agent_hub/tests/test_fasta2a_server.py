@@ -99,4 +99,4 @@ def test_a2a_proxy_uses_streaming_enabled_fast_a2a_wrapper(monkeypatch):
 
     proxy._configure()
 
-    assert isinstance(proxy.app, module.Agent HubFastA2A)
+    assert isinstance(proxy.app, module.AgentHubFastA2A)

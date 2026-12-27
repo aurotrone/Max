@@ -233,7 +233,7 @@ def test_microsoft_dev_tunnel_timeout_error_is_enriched(
         def stop(self):
             return None
 
-    modules.microsoft.Agent HubMicrosoftTunnel = FailingMicrosoftTunnel
+    modules.microsoft.AgentHubMicrosoftTunnel = FailingMicrosoftTunnel
     tunnel = modules.microsoft.MicrosoftDevTunnel(50001)
 
     with pytest.raises(RuntimeError, match="global `flaredantic` tunnel-id collision"):
@@ -245,7 +245,7 @@ def test_microsoft_dev_tunnel_emits_setup_progress_notifications(
 ):
     modules = remote_link_modules()
     config = FakeConfig(port=80, tunnel_id="agent-hub-test")
-    tunnel = modules.microsoft.Agent HubMicrosoftTunnel(config)
+    tunnel = modules.microsoft.AgentHubMicrosoftTunnel(config)
     commands = []
 
     def fake_run_cmd(args):

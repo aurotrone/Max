@@ -36,7 +36,7 @@ def default_microsoft_tunnel_id():
     return f"agent-hub-{digest}"
 
 
-class Agent HubMicrosoftTunnel(MicrosoftTunnel):
+class AgentHubMicrosoftTunnel(MicrosoftTunnel):
     def notify(self, event, message, data=None):
         try:
             return super().notify(event, message, data)
@@ -127,7 +127,7 @@ class MicrosoftDevTunnel(FlaredanticTunnelHelper):
             timeout=MICROSOFT_TUNNEL_TIMEOUT,
             tunnel_id=default_microsoft_tunnel_id(),
         )
-        return Agent HubMicrosoftTunnel(config)
+        return AgentHubMicrosoftTunnel(config)
 
     def start(self):
         try:

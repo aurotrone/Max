@@ -15,7 +15,7 @@ DEFAULT_HOST = "http://localhost:80"
 DEFAULT_DOCKER_A0_BINARY = "/opt/venv/bin/agent-hub"
 
 
-class Agent HubAdapter(TerminalAgentAdapter):
+class AgentHubAdapter(TerminalAgentAdapter):
     """Delegate tasks to an Agent Hub instance via `agent-hub headless` one-shot mode.
 
     Host resolution: adapter config `host` > KUN_ZERO_HOST env > local
