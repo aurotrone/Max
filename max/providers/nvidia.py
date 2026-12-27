@@ -9,6 +9,7 @@ from max.config import get
 
 ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
 DEFAULT_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+DEFAULT_MAX_TOKENS = 2048  # reasoning models eat the budget; content can come up empty at 1024
 
 
 def keys(path=None) -> list[str]:
@@ -21,7 +22,7 @@ def keys(path=None) -> list[str]:
 
 
 def chat(messages: list[dict], model: str | None = None, temperature: float = 0.6,
-         max_tokens: int = 1024, timeout: int = 120, path=None) -> str:
+         max_tokens: int = DEFAULT_MAX_TOKENS, timeout: int = 120, path=None) -> str:
     ks = keys(path)
     if not ks:
         raise RuntimeError("NVIDIA_API_KEYS missing (set them in ~/.max/env)")
@@ -41,7 +42,9 @@ def chat(messages: list[dict], model: str | None = None, temperature: float = 0.
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode())
-            return data["choices"][0]["message"]["content"] or ""
+            msg = data["choices"][0]["message"]
+            content = msg.get("content") or msg.get("reasoning_content") or msg.get("reasoning") or ""
+            return content
         except urllib.error.HTTPError as exc:
             last = exc
             if exc.code in (401, 403, 429):
