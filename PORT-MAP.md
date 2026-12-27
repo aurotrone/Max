@@ -33,23 +33,23 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 ## 3) kun-zero (github.com/aurotrone/kun-zero @ 8a1e02c, Python, MIT) — PLUGINS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| 50 plugins | plugins/* | max/plugins/ | TODO |
-| 8 skills | skills/* | max/skills/ | TODO |
-| 19 tools | tools/* | max/tools/ | TODO |
-| Webui + api | webui/, api/ | reference (Max apna webui banayega) | TODO |
+| 50 plugins | plugins/* | max/plugins/ | COPIED |
+| 8 skills | skills/* | max/skills/ | COPIED |
+| 19 tools | tools/* | max/tools/ | COPIED |
+| Webui + api | webui/, api/ | reference (Max apna webui banayega) | COPIED |
 
 ## 4) use-me (github.com/aurotrone/use-me @ 27d8580, Python, MIT) — BROWSER donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| 47 browser modules (full engine) | use_me/* | max/browser_engine/ | TODO |
-| 6 skills | skills/* | max/skills/ | TODO |
+| 47 browser modules (full engine) | use_me/* | max/browser_engine/ | COPIED |
+| 6 skills | skills/* | max/skills/ | COPIED |
 
 ## 5) auro-mind (github.com/aurotrone/auro-mind @ 3e53ff6, Python, MIT) — FLOWS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| Flow engine (planning + execution flows) | app/flow/* | max/flows/ | TODO |
-| Tools | app/tool/* | max/tools/ | TODO |
-| MCP server | run_mcp_server.py, protocol/ | max/mcp/ | TODO |
+| Flow engine (planning + execution flows) | app/flow/* | max/flows/ | COPIED |
+| Tools | app/tool/* | max/tools/ | COPIED |
+| MCP server | run_mcp_server.py, protocol/ | max/mcp/ | COPIED |
 
 ## Port order
 1. kunomax core (agent runtime + providers + gateways) — Max ki neenv
