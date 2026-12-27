@@ -94,13 +94,15 @@ def main():
             f"- agent/skill_commands.py:{inspect.getsourcelines(sc.get_tool_definitions)[1] if hasattr(sc, 'get_tool_definitions') else '?'}"
             f" (get_tool_definitions - skills scan)",
         ]
-        skill_path.append(f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '?')}")
-        for fn in ("sync_skills", "scan_skills", "load_skill_payload"):
-            if hasattr(ss, fn):
-                skill_path.append(f"- tools/skills_sync.py:{inspect.getsourcelines(getattr(ss, fn))[1]} ({fn})")
-        for fn in ("cmd_skill_list", "cmd_skill_run", "cmd_skill_show", "_load_skill_yaml"):
-            if hasattr(sc, fn):
-                skill_path.append(f"- agent/skill_commands.py:{inspect.getsourcelines(getattr(sc, fn))[1]} ({fn})")
+        skill_path.append(f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '-')}")
+        for fn in sorted(n for n in dir(ss) if not n.startswith("_")):
+            obj = getattr(ss, fn)
+            if inspect.isfunction(obj):
+                skill_path.append(f"- tools/skills_sync.py:{inspect.getsourcelines(obj)[1]} ({fn})")
+        for fn in sorted(n for n in dir(sc) if not n.startswith("_")):
+            obj = getattr(sc, fn)
+            if inspect.isfunction(obj) and "skill" in fn:
+                skill_path.append(f"- agent/skill_commands.py:{inspect.getsourcelines(obj)[1]} ({fn})")
         skill_section = skill_path
     except Exception as exc:
         fail = True
