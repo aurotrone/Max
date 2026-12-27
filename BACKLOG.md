@@ -1,0 +1,180 @@
+# MAX WIRING BACKLOG (round 7, 2026-12-27)
+
+Ye list wo 154 files hai jo deleted engine (`agent` package) ko import karti thi.
+Har file ka faisla: WIRE (kab core loop pe jayega) ya DELETE (kyun).
+
+## helpers/ (23 files)
+- `helpers/context_utils.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/extension.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/fasta2a_server.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/history.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/integration_commands.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/log.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/mcp_handler.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/mcp_server.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/message_queue.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/notification.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/parallel_tools.py` - WIRE - round 9 (Dec 29) - parallel tool runner adapter
+- `helpers/persist_chat.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/plugins.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/projects.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/secrets.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/settings.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/skills.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/state_snapshot.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/subagents.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/task_scheduler.py` - WIRE - round 8 (Dec 28) - scheduler engine adapter
+- `helpers/tool.py` - WIRE - round 9 (Dec 29) - Tool base class adapter layer ke liye
+- `helpers/ui_bundler.py` - DELETE - abhi (round 7) - engine-glue (ek-peti rule: ye core loop pe wire nahi hota)
+- `helpers/vector_db.py` - WIRE - round 8 (Dec 28) - RAG engine: knowledge tool ka base
+
+## hook_extensions/ (30 files)
+- `hook_extensions/python/_functions/agent/Agent/handle_exception/end/_40_handle_intervention_exception.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/_functions/agent/Agent/handle_exception/end/_50_handle_repairable_exception.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/agent_init/_10_initial_message.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/before_main_llm_call/_10_log_for_stream.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/hist_add_tool_result/_90_save_tool_call_file.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/job_loop/_20_cleanup_expired_api_chats.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_end/_10_organize_history.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_end/_90_save_chat.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_60_include_current_datetime.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_63_recall_relevant_skills.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_65_include_loaded_skills.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_70_include_agent_info.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_72_include_parallel_jobs.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_after/_75_include_workdir_extras.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_prompts_before/_90_organize_history_wait.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/message_loop_start/_10_iteration_no.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/monologue_end/_90_waiting_for_input_msg.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/process_chain_end/_50_process_queue.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/reasoning_stream/_10_log_from_stream.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/response_stream/_10_log_from_stream.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/response_stream/_20_live_response.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/response_stream_chunk/_10_mask_stream.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/response_stream_end/_15_log_from_stream_end.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_10_main_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_11_tools_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_12_mcp_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_13_secrets_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_13_skills_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/system_prompt/_14_project_prompt.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+- `hook_extensions/python/user_message_ui/_10_update_check.py` - DELETE - abhi (round 7) - engine lifecycle hook (monologue/stream/loop events) - core loop ka apna hook system hai, ye engine-glue hai
+
+## prompts/ (1 files)
+- `prompts/agent.system.tool.call_sub.py` - WIRE - round 9 (Dec 29) - delegation prompt adapter ke saath
+
+## tool_plugins/ (100 files)
+- `tool_plugins/_a0_acp/api/session.py` - DELETE - abhi (round 7) - ACP glue webui ke saath
+- `tool_plugins/_a0_acp/extensions/python/message_loop_prompts_after/_50_acp_mode.py` - DELETE - abhi (round 7) - ACP glue webui ke saath
+- `tool_plugins/_a0_cleaner/helpers/runtime.py` - DELETE - abhi (round 7) - agent-zero cleanup tool (brand-specific)
+- `tool_plugins/_a0_connector/api/v1/browser_runtime.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/chat_delete.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/chat_get.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/chat_reset.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/chats_list.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/compact_chat.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/composer_controls.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/model_switcher.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/nudge.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/pause.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/projects.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/skills_activate.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/skills_list.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/v1/token_status.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/api/ws_connector.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/extensions/python/message_loop_prompts_after/_76_include_remote_file_structure.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/helpers/chat_context.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_a0_connector/helpers/event_bridge.py` - DELETE - abhi (round 7) - webui/api glue - webui/api backlog note dekho
+- `tool_plugins/_agent_editor/api/agent_editor.py` - DELETE - abhi (round 7) - webui agent editor glue
+- `tool_plugins/_agent_editor/helpers/editor.py` - DELETE - abhi (round 7) - webui agent editor glue
+- `tool_plugins/_behavior_adjustment/extensions/python/system_prompt/_20_behavior_prompt.py` - DELETE - abhi (round 7) - runtime behavior glue
+- `tool_plugins/_behavior_adjustment/tools/behavior_adjustment.py` - DELETE - abhi (round 7) - runtime behavior glue
+- `tool_plugins/_browser/api/ws_browser.py` - DELETE - abhi (round 7) - core browser_engine hai
+- `tool_plugins/_browser/extensions/python/message_loop_prompts_after/_20_browser_context.py` - DELETE - abhi (round 7) - core browser_engine hai
+- `tool_plugins/_browser/helpers/config.py` - DELETE - abhi (round 7) - core browser_engine hai
+- `tool_plugins/_browser/helpers/runtime.py` - DELETE - abhi (round 7) - core browser_engine hai
+- `tool_plugins/_chat_branching/api/branch_chat.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_compaction/api/compact_chat.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_compaction/helpers/compactor.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_naming/api/chat_name.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_naming/extensions/python/monologue_start/_60_rename_chat.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_naming/helpers/naming.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_chat_naming/tests/test_chat_naming.py` - DELETE - abhi (round 7) - session glue
+- `tool_plugins/_commands/commands/connector_commands.py` - DELETE - abhi (round 7) - webui commands glue
+- `tool_plugins/_commands/helpers/commands.py` - DELETE - abhi (round 7) - webui commands glue
+- `tool_plugins/_commands/tests/test_commands_plugin.py` - DELETE - abhi (round 7) - webui commands glue
+- `tool_plugins/_context_doctor/tests/test_context_doctor.py` - DELETE - abhi (round 7) - context glue
+- `tool_plugins/_context_window/extensions/python/message_loop_prompts_after/_99_capture_context_usage.py` - DELETE - abhi (round 7) - context glue
+- `tool_plugins/_context_window/tests/test_context_window.py` - DELETE - abhi (round 7) - context glue
+- `tool_plugins/_desktop/extensions/python/message_loop_prompts_after/_55_include_desktop_state.py` - DELETE - abhi (round 7) - virtual desktop glue
+- `tool_plugins/_document_query/helpers/document_query.py` - WIRE - round 8 (Dec 28) - doc query tool core me banega
+- `tool_plugins/_editor/extensions/python/message_loop_prompts_after/_55_include_editor_open_files.py` - DELETE - abhi (round 7) - webui editor glue
+- `tool_plugins/_email_integration/extensions/python/process_chain_end/_55_email_reply.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_email_integration/extensions/python/system_prompt/_20_email_context.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_email_integration/helpers/handler.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_error_retry/extensions/python/_functions/agent/Agent/handle_exception/end/_80_retry_critical_exception.py` - DELETE - abhi (round 7) - core loop retry khud karta hai
+- `tool_plugins/_error_retry/extensions/python/_functions/agent/Agent/monologue/start/_10_reset_critical_exception_counter.py` - DELETE - abhi (round 7) - core loop retry khud karta hai
+- `tool_plugins/_goal/extensions/python/message_loop_prompts_after/_50_include_goal.py` - WIRE - round 9 (Dec 29) - goal tracking tool
+- `tool_plugins/_goal/tests/test_goal_plugin.py` - WIRE - round 9 (Dec 29) - goal tracking tool
+- `tool_plugins/_goal/tools/goal.py` - WIRE - round 9 (Dec 29) - goal tracking tool
+- `tool_plugins/_infection_check/extensions/python/reasoning_stream_chunk/_50_infection_collect.py` - DELETE - abhi (round 7) - stream-hook security scan - engine hook pe bana tha, core hook system pe alag banega
+- `tool_plugins/_infection_check/extensions/python/response_stream/_50_infection_analyze.py` - DELETE - abhi (round 7) - stream-hook security scan - engine hook pe bana tha, core hook system pe alag banega
+- `tool_plugins/_infection_check/extensions/python/response_stream_chunk/_50_infection_collect.py` - DELETE - abhi (round 7) - stream-hook security scan - engine hook pe bana tha, core hook system pe alag banega
+- `tool_plugins/_infection_check/extensions/python/response_stream_end/_50_infection_analyze.py` - DELETE - abhi (round 7) - stream-hook security scan - engine hook pe bana tha, core hook system pe alag banega
+- `tool_plugins/_infection_check/helpers/checker.py` - DELETE - abhi (round 7) - stream-hook security scan - engine hook pe bana tha, core hook system pe alag banega
+- `tool_plugins/_memory/api/memory_dashboard.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/extensions/python/message_loop_prompts_after/_50_recall_memories.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/extensions/python/message_loop_prompts_after/_91_recall_wait.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/extensions/python/monologue_end/_50_memorize_fragments.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/extensions/python/monologue_end/_51_memorize_solutions.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/extensions/python/monologue_start/_10_memory_init.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/helpers/memory.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_memory/helpers/memory_consolidation.py` - DELETE - abhi (round 7) - core memory system hai (max.core.memory)
+- `tool_plugins/_migrate_agents/api/migration_import.py` - DELETE - abhi (round 7) - migration tool (one-time, webui glue)
+- `tool_plugins/_model_config/api/model_config_get.py` - DELETE - abhi (round 7) - core providers config
+- `tool_plugins/_model_config/api/model_override.py` - DELETE - abhi (round 7) - core providers config
+- `tool_plugins/_model_config/api/model_presets.py` - DELETE - abhi (round 7) - core providers config
+- `tool_plugins/_notify_user/tools/notify_user.py` - WIRE - round 9 (Dec 29) - notify tool adapter
+- `tool_plugins/_office/extensions/python/message_loop_prompts_after/_55_include_office_canvas_context.py` - DELETE - abhi (round 7) - office docs glue - document_query r8 me aayega
+- `tool_plugins/_office/helpers/document_store.py` - DELETE - abhi (round 7) - office docs glue - document_query r8 me aayega
+- `tool_plugins/_plugin_scan/api/plugin_scan_queue.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_plugin_scan/api/plugin_scan_run.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_plugin_scan/api/plugin_scan_start.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_plugin_validator/api/plugin_validator_queue.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_plugin_validator/api/plugin_validator_run.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_plugin_validator/api/plugin_validator_start.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_promptinclude/extensions/python/system_prompt/_16_promptinclude.py` - DELETE - abhi (round 7) - prompt glue
+- `tool_plugins/_scheduler/api/scheduler_task_delete.py` - WIRE - round 8 (Dec 28) - scheduler tool cron/ engine ke upar adapter
+- `tool_plugins/_scheduler/tools/scheduler.py` - WIRE - round 8 (Dec 28) - scheduler tool cron/ engine ke upar adapter
+- `tool_plugins/_sidebar_folders/api/move_chat.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_sidebar_folders/api/search.py` - DELETE - abhi (round 7) - webui glue
+- `tool_plugins/_skills/api/skills_catalog.py` - DELETE - abhi (round 7) - agent-zero skills loader - core skills loader r9 me banega (skills 45/52 plan)
+- `tool_plugins/_telegram_integration/extensions/python/message_loop_start/_45_telegram_draft_start.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/extensions/python/process_chain_end/_55_telegram_reply.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/extensions/python/response_stream/_45_telegram_draft_response.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/extensions/python/system_prompt/_20_telegram_context.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/helpers/command_ui.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/helpers/draft_stream.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/helpers/handler.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/helpers/heartbeat.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_telegram_integration/helpers/slash_commands.py` - DELETE - abhi (round 7) - core gateway telegram channel pehle se hai
+- `tool_plugins/_text_editor/extensions/python/system_prompt/_09_text_editor_config.py` - DELETE - abhi (round 7) - webui text editor glue
+- `tool_plugins/_whatsapp_integration/extensions/python/process_chain_end/_55_wa_reply.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_whatsapp_integration/extensions/python/system_prompt/_20_wa_context.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_whatsapp_integration/helpers/handler.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/_whatsapp_integration/helpers/slash_commands.py` - DELETE - abhi (round 7) - core gateway channels cover karte hain
+- `tool_plugins/tools/call_subordinate.py` - WIRE - round 9 (Dec 29) - tool adapter layer: response/parallel/call_subordinate wrappers core loop pe adapt honge
+
+**Total: 154 files importing engine -> WIRE: 13, DELETE: 141**
+
+Note: WIRE files abhi bhi deleted engine import karti hain aur import-broken hain jab tak unka round aata hai. Ye jaan-boojh ke rakhi hain (asli code, scratch nahi).
+
+## 2) Delete pass (154 se bada)
+Poore hook_extensions/ tree (161 files), tool_plugins ke ~44 glue plugins, aur helpers ki 19 engine-glue files isi rule se delete hongi. File count neeche har hisse ke baad likhi jayegi.
+
+## 3) webui + REST API: FEATURE MISSING (saaf)
+Max me agent-zero jaisa webui (browser UI, chat branching, agent editor, plugin manager) aur REST/ACP external API ABHI NAHI hai. Ye engine-glue thi, round 7 me reference code delete ho gayi (_a0_connector, _a0_acp, ui_bundler, helpers/api glue).
+Plan: REST API pehle - round 13 (Jan 2), gateway ke upar HTTP layer auth token ke saath. Minimal webui uske baad - round 14+ (Jan 3+). Tab tak ye features missing rahenge; ye backlog ka sabse bada gap hai.
+
+## 5) Skills 45/52 landing plan
+52 skills node_stack me merge ho chuki hain (TS reference), 45 abhi Python core me landed nahi. Loader pehle: round 8 (Dec 28) me max/core/skills.py (SKILL.md parser + script runner + smoke test). Fir batch wise 9-9 skills: r8 batch 1, r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (Jan 1) batch 5. Har batch me: skill list, loader test, per-skill smoke, file count. Har round ke report me 52 me se kitne landed hain likha jayega.
