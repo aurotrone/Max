@@ -7,21 +7,21 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 ## 1) kunomax (github.com/aurotrone/kunomax @ 5b6a99a7, Python, MIT) — CORE donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| Agent runtime (chat loop, agent init, memory-provider hooks) | kunomax_agent/agent/* | max/agent/ | TODO |
-| 38 model-providers (multi-API support) | plugins/model-providers/* | max/plugins/model-providers/ | TODO |
-| Provider profile registry (get_provider_profile) | providers/*.py | max/providers/ | TODO |
-| 35 skills (14 core + 23 optional) | skills/ + optional-skills/ | max/skills/ | TODO |
-| 187 tools | tools/* | max/tools/ | TODO |
-| Gateways (392 files: telegram, whatsapp, discord...) | gateway/* | max/gateway/ | TODO |
-| 11 bots | bots/* | max/bots/ | TODO |
-| Browser engine (18 modules) | browser/* | max/browser/ | TODO |
-| Cron / scheduled work | cron/* | max/cron/ | TODO |
-| Approval (risky work pe permission) | approval/* | max/approval/ | TODO |
-| SDK + CLI | kunomax_sdk/, kunomax_cli/ | max/sdk/, max/cli.py | TODO |
-| ACP adapter | acp_adapter/ | max/acp_adapter/ | TODO |
-| Persistence / sessions | persistence/ | max/persistence/ | TODO |
-| Speech | speech/ | max/speech/ | TODO |
-| Secrets port | kunomax_secret_port/ | max/secret_port/ | TODO |
+| Agent runtime (chat loop, agent init, memory-provider hooks) | kunomax_agent/agent/* | max/agent/ | COPIED |
+| 38 model-providers (multi-API support) | plugins/model-providers/* | max/plugins/model-providers/ | COPIED |
+| Provider profile registry (get_provider_profile) | providers/*.py | max/providers/ | COPIED |
+| 35 skills (14 core + 23 optional) | skills/ + optional-skills/ | max/skills/ | COPIED |
+| 187 tools | tools/* | max/tools/ | COPIED |
+| Gateways (392 files: telegram, whatsapp, discord...) | gateway/* | max/gateway/ | COPIED |
+| 11 bots | bots/* | max/bots/ | COPIED |
+| Browser engine (18 modules) | browser/* | max/browser/ | COPIED |
+| Cron / scheduled work | cron/* | max/cron/ | COPIED |
+| Approval (risky work pe permission) | approval/* | max/approval/ | COPIED |
+| SDK + CLI | kunomax_sdk/, kunomax_cli/ | max/sdk/, max/cli.py | COPIED |
+| ACP adapter | acp_adapter/ | max/acp_adapter/ | COPIED |
+| Persistence / sessions | persistence/ | max/persistence/ | COPIED |
+| Speech | speech/ | max/speech/ | COPIED |
+| Secrets port | kunomax_secret_port/ | max/secret_port/ | COPIED |
 
 ## 2) aurotrone (github.com/aurotrone/aurotrone @ b5b74627d, Node/TS, MIT) — EXTENSIONS donor
 | Feature | Source path | Max target | Status |
