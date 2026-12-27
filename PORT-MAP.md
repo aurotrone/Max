@@ -26,9 +26,9 @@ Source copies: /workspace/max-build/sources/ (fresh clones, 2026-12-27, HEAD nee
 ## 2) aurotrone (github.com/aurotrone/aurotrone @ b5b74627d, Node/TS, MIT) — EXTENSIONS donor
 | Feature | Source path | Max target | Status |
 |---|---|---|---|
-| 197 extensions | extensions/* | Max ke loader se | TODO |
-| 55 skills | skills/* | max/skills/ | TODO |
-| Apps (mobile/desktop) | apps/* | reference | TODO |
+| 197 extensions | extensions/* | Max ke loader se | COPIED |
+| 55 skills | skills/* | max/skills/ | COPIED |
+| Apps (mobile/desktop) | apps/* | reference | COPIED |
 
 ## 3) kun-zero (github.com/aurotrone/kun-zero @ 8a1e02c, Python, MIT) — PLUGINS donor
 | Feature | Source path | Max target | Status |
