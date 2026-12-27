@@ -10,5 +10,5 @@ python3 -m venv "$VENV"
 echo "=== install done: $(date -u +%Y-%m-%dT%H:%M:%SZ) (UTC) ==="
 "$VENV/bin/python" -c "import run_agent, max, max.core.brain, tools.knowledge_tools, helpers.vector_db; print('import OK: run_agent, max, max.core.brain, tools.knowledge_tools, helpers.vector_db')"
 "$VENV/bin/python" -m pytest tests -v \
-  --ignore=tests/mindflow --ignore=tests/browser_engine \
-  --ignore=tests/sandbox --ignore=tests/a2a 2>&1 | tail -50
+  --ignore=tests/mindflow \
+  2>&1 | tail -50

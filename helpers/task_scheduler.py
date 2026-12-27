@@ -896,7 +896,11 @@ class TaskScheduler:
         save_tmp_chat(context)
         return context
 
-    async def _get_chat_context(self, task: Union[ScheduledTask, AdHocTask, PlannedTask]) -> AgentContext:
+    async def _get_chat_context(self, task: Union[ScheduledTask, AdHocTask, PlannedTask]) -> "AgentContext | None":
+        # Max core me AgentContext abhi nahi (r10 orchestrator round): bina context
+        # ke task add/save hota hai, run-time context wahan aayega.
+        if AgentContext is None:
+            return None
         context = AgentContext.get(task.context_id) if task.context_id else None
 
         if context:

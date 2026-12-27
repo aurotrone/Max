@@ -2,8 +2,20 @@ from abc import abstractmethod
 from dataclasses import dataclass
 from typing import Any
 
-from agent import Agent, LoopData
-from helpers.extension import call_extensions_async
+try:
+    from agent import Agent, LoopData
+except ImportError:  # Max core me AgentContext family abhi nahi (r10 orchestrator); type-only compat
+    from dataclasses import dataclass as _dc, field as _field
+    from typing import Any as _Any
+    Agent = _Any  # type: ignore
+    @_dc
+    class LoopData:  # type: ignore
+        extras_temporary: dict = _field(default_factory=dict)
+try:
+    from helpers.extension import call_extensions_async
+except ImportError:  # round 7 me hermes extension tree hata; Max core loop ka apna hook system hai
+    async def call_extensions_async(*args, **kwargs):
+        return None
 from helpers.print_style import PrintStyle
 from helpers.strings import sanitize_string
 

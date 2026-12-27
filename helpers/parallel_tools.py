@@ -10,7 +10,11 @@ from typing import Any, Literal, TYPE_CHECKING
 from helpers import extract_tools
 from helpers.tool import coerce_bool
 from helpers.defer import DeferredTask, THREAD_BACKGROUND
-from helpers.extension import call_extensions_async
+try:
+    from helpers.extension import call_extensions_async
+except ImportError:  # round 7 me hermes extension tree hata; Max core loop ka apna hook system hai
+    async def call_extensions_async(*args, **kwargs):
+        return None
 from helpers.print_style import PrintStyle
 
 if TYPE_CHECKING:

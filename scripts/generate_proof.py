@@ -73,8 +73,7 @@ def main():
 
     # (2) poora suite, har test ka naam
     r = sh(f"{sys.executable} -m pytest tests -v "
-           "--ignore=tests/mindflow --ignore=tests/browser_engine "
-           "--ignore=tests/sandbox --ignore=tests/a2a", timeout=600)
+           "--ignore=tests/mindflow", timeout=600)
     suite_out = r.stdout
     test_rows = [l.strip() for l in suite_out.splitlines()
                  if l.strip().startswith("tests/") and ("PASSED" in l or "FAILED" in l)]
@@ -94,7 +93,7 @@ def main():
         skill_path = [
             f"- agent/skill_commands.py (module) MAX_HOME={getattr(sc, 'MAX_HOME', '-')}",
         ]
-        for fn in sorted(n for n in dir(ss) if not n.startswith("_")):
+        for fn in sorted(n for n in dir(ss) if not n.startswith("_") and "skill" in n):
             obj = getattr(ss, fn)
             if inspect.isfunction(obj):
                 skill_path.append(f"- tools/skills_sync.py:{inspect.getsourcelines(obj)[1]} ({fn})")
@@ -164,9 +163,10 @@ def main():
     lines.append("")
     lines.append("## EXCLUDED DIRS (core suite me nahi)")
     lines.append("")
-    lines.append("- tests/mindflow, tests/browser_engine, tests/sandbox, tests/a2a "
-                 "(pytest --ignore flags; ye integration dirs core suite se bahar hain, "
-                 "unke subsystems wire hone par alag se chalenge)")
+    lines.append("- tests/mindflow - asli excluded dir (sandbox/docker/browser-use integration "
+                 "tests, core suite me nahi; unke subsystems wire hone par alag se chalenge)")
+    lines.append("- browser_engine/sandbox/a2a repo me ab nahi hain (pichhle rounds me delete), "
+                 "unke --ignore flags bhi hata diye")
     lines.append("")
     lines.append("## SKILLS LOADER: asal code path")
     lines.append("")

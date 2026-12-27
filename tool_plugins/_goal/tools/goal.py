@@ -209,9 +209,12 @@ def _write_goal(goal: dict[str, Any]) -> None:
 
 
 def _notify_goal_changed(context_id: str) -> None:
-    from agent import AgentContext
+    try:
+        from agent import AgentContext
+    except ImportError:  # Max core me AgentContext abhi nahi (r10 orchestrator)
+        AgentContext = None
 
-    context = AgentContext.get(context_id)
+    context = AgentContext.get(context_id) if AgentContext is not None else None
     if context is None:
         return
     context.set_output_data("_goal_revision", time.time())

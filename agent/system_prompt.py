@@ -806,6 +806,27 @@ def _join_tier(parts: list[Optional[str]]) -> str:
     return "\n\n".join(p.strip() for p in parts if p and p.strip())
 
 
+def _goal_part(agent: Any) -> str:
+    """Active goal (goal tool se) volatile prompt tier me, plugin-free path:
+    kunomax/hermes ka _50_include_goal extension loop pe chalta tha; Max core
+    me ye prompt assembly ka hissa hai (agent.session_id goal key)."""
+    try:
+        from tool_plugins._goal.tools import goal
+        current_goal = goal.get_goal(str(getattr(agent, "session_id", "") or ""))
+    except Exception:
+        return ""
+    if not current_goal or current_goal.get("status") != "active":
+        return ""
+    from pathlib import Path
+    prompt_file = Path("prompts") / "agent.extras.goal.md"
+    if not prompt_file.exists():
+        return ""
+    text = prompt_file.read_text()
+    for key in ("status", "objective", "created_by", "updated_at"):
+        text = text.replace("{{" + key + "}}", str(current_goal.get(key, "")))
+    return text
+
+
 def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) -> dict[str, str]:
     """Assemble the system prompt as three ordered cache tiers: ``stable`` (identity,
     guidance and the coding brief), ``context`` (caller ``system_message``, project
@@ -856,6 +877,8 @@ def build_system_prompt_parts(agent: Any, system_message: Optional[str] = None) 
     # Skills are runtime-mutable, so the index leads the volatile band: on a longest-prefix
     # backend an unchanged index stays inside the reused prefix; a changed one re-prefills from here.
     volatile_parts: list[str] = [skills_prompt, *_memory_parts(agent)]
+    if goal_part := _goal_part(agent):
+        volatile_parts.append(goal_part)
     # Plugin sections are confined to one coarse anchor in the volatile tail so
     # a resumed process can reconstruct the stable prefix without re-running plugins.
     volatile_parts.extend(_plugin_section_blocks(_frozen_plugin_prompt_sections(agent), "after_memory"))

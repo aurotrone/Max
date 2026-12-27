@@ -1,7 +1,7 @@
 import uuid
 from helpers.tool import Tool, Response
-from agent import AgentContext
-from helpers.notification import NotificationPriority, NotificationType
+from helpers.notification import (NotificationPriority, NotificationType,
+                                 get_notification_manager)
 from helpers.strings import truncate_text
 
 PRIORITY_ALIASES = {
@@ -34,7 +34,7 @@ class NotifyUserTool(Tool):
         if not message:
             return Response(message="Message is required", break_loop=False)
 
-        AgentContext.get_notification_manager().add_notification(
+        get_notification_manager().add_notification(
             message=message,
             title=title,
             detail=detail,

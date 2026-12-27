@@ -12,11 +12,21 @@ from helpers.task_scheduler import (
     serialize_task, TaskState, TaskSchedule, TaskPlan, parse_datetime,
     parse_task_plan, serialize_datetime
 )
-from agent import AgentContext
-from helpers import persist_chat
+try:
+    from agent import AgentContext
+except ImportError:  # Max core me AgentContext abhi nahi (r10 orchestrator round)
+    AgentContext = None
+try:
+    from helpers import persist_chat  # webui glue; Max core hookup par aayega
+except ImportError:
+    persist_chat = None
 from helpers.localization import Localization
 from helpers.strings import truncate_text
-from helpers.projects import get_context_project_name, load_basic_project_data
+try:
+    from helpers.projects import get_context_project_name, load_basic_project_data
+except ImportError:  # projects glue webui side me tha (r7 hata); dedicated projects r10 me
+    def get_context_project_name(context): return None
+    def load_basic_project_data(*args, **kwargs): return None
 
 DEFAULT_WAIT_TIMEOUT = 300
 LOCAL_TIMEZONE_ALIASES = {"local", "user", "default", "current", "current_timezone"}
@@ -232,7 +242,7 @@ class SchedulerTool(Tool):
 
         context = None
         if task.context_id:
-            context = AgentContext.get(task.context_id)
+            context = AgentContext.get(task.context_id) if AgentContext is not None else None
 
         if task.state == TaskState.RUNNING:
             if context:
@@ -241,8 +251,10 @@ class SchedulerTool(Tool):
             await TaskScheduler.get().save()
 
         if context and context.id == task.uuid:
-            AgentContext.remove(context.id)
-            persist_chat.remove_chat(context.id)
+            if AgentContext is not None:
+                AgentContext.remove(context.id)
+            if persist_chat is not None:
+                persist_chat.remove_chat(context.id)
 
         await TaskScheduler.get().remove_task_by_uuid(task_uuid)
         if TaskScheduler.get().get_task_by_uuid(task_uuid) is None:

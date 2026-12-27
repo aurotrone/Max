@@ -312,3 +312,29 @@ Batches: r9 (Dec 29) batch 2, r10 (Dec 30) batch 3, r11 (Dec 31) batch 4, r12 (J
 - Saare tool modules ka import test: tests/test_tool_modules_import.py — tools/ ke 179 modules parametrized import, sab pass. Chhupe dependency ya toota module ab suite me pakda jayega.
 - ISKA ASLI FAL MILA: snowballstemmer install hone tak tools.deferral ka import chupke fail ho raha tha (top-level import tools.tool_search_catalog se), isliye Tool Search deferral hamesha skip hota tha aur knowledge e2e "green" sirf isliye thi. Dep lagte hi deferral activate hua aur knowledge/document_query defer ho gaye (toolset knowledge _DIRECT_SURFACE_TOOLSETS me nahi tha). Fix: knowledge toolset direct surface me add (tools/deferral.py) — wired core toolset kabhi defer nahi hoga. Suite: 217 passed.
 - Proof script (m378 #2/#3/#4): pin count ab script pyproject.toml se khud ginta hai (32); stale DEPENDENCIES line (purana requirements hash + crontab note) hata kar pyproject-as-source section; poori test list hati, ab sirf summary + per-file breakup + EXCLUDED DIRS (tests/mindflow, tests/browser_engine, tests/sandbox, tests/a2a — pytest --ignore, unke subsystems wire hone par alag se).
+
+
+## Round 9 DONE (Dec 27 raat, m379 ke 6)
+
+**1) Import guard recursive:** tests/test_tool_modules_import.py ab rglob se poora repo chedta hai - **289/289 testable modules** (301 .py files, 12 __init__ chhod kar), 8.98s green.
+
+**2) Behavior tests alag:** import file ab pure import-guard hai; asli behavior tests tests/test_plugin_class_tools.py me (10 tests: goal create/get/update-asli-semantics/complete, notify invalid+valid, scheduler create/list/find/delete + delete-missing, parallel pure paths, call_subordinate run/continue/reset/empty-message).
+
+**3) Excluded dirs sahi:** sirf **tests/mindflow** asli exclude hai (5 files: sandbox/test_sandbox.py, test_docker_terminal.py, test_sandbox_manager.py, test_client.py, tools/test_browser_use_mcp.py - docker chahiye). generate_proof.py + fresh_install.sh ke extra --ignore flags hata diye.
+
+**4) Skills proof:** imported-naam noise list se hata diya, sirf skill list.
+
+**5) Round 9 wiring (kahan se liya, kya bana):**
+- `tools/class_tool_bridge.py` (naya, Max): hermes ToolResponse subclass + agent shim -> max tools.registry dispatch. 7 class tools registered: goal, notify_user, search_engine, scheduler, scheduler_task_delete, parallel, call_subordinate.
+- `tool_plugins/_goal/tools/goal.py` compat: _notify_goal_changed ka webui/state push r13 ke liye no-op seam.
+- `tool_plugins/_notify_user/tools/notify_user.py` compat + `helpers/notification.py` (minimal NotificationManager: log + webui push hook).
+- `tool_plugins/_scheduler/tools/scheduler.py` compat (TaskScheduler init, notification, webui guards), `scheduler_task_delete.py` Tool-subclass adapter.
+- `tool_plugins/tools/call_subordinate.py` **rewrite** (hermes Delegation ka Max adapter): per-parent in-memory subordinate registry (reset/context-continue barkarar), run = parent ke model settings se AIAgent + run_conversation, depth limit 2, delegation toolset recursion se bahar. Stub-client test se REAL run: subordinate create -> continue same context -> reset naya banata hai.
+- `agent/system_prompt.py` me `_goal_part()`: hermes _50_include_goal extension ka core-loop version - active goal volatile tier me, template `prompts/agent.extras.goal.md` (khud likha, hermes prompts tree source me nahi mila).
+- `prompts/fw.notify_user.notification_sent.md` (khud likha, hermes prompts tree nahi mila).
+- `helpers/state_monitor_integration.py`: webui/state push r13 ke liye graceful seam.
+- **Skills batch 2 (9):** create-template, creative-project, diagram-maker, eightctl, gemini, gh-issues, gifgrep, github, gog (node_stack/skills se copy; brand scrub 0 hits; loader se asli load: test_batch2_skills_load). **Ab 18/52 landed, 27 bache** (batch 3 r10).
+
+**6) Proof:** file count + suite breakup + import OK IMPORT-PROOF.md me (generate_proof.py v2 fail-closed).
+
+**Suite:** 340 passed (0 failed) `--ignore=tests/mindflow` ke saath (mindflow docker tests exclude list me hain; bare run pe docker sandbox me nahi hai).
