@@ -1,4 +1,0 @@
-name: plugins
-description: Open the installed-only Agent Hub plugin toggle view.
-type: script
-script_path: connector_commands.py
