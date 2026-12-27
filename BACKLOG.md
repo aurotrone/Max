@@ -183,7 +183,7 @@ Poore hook_extensions/ tree (161 files), tool_plugins ke ~44 glue plugins, aur h
 
 ## 3) webui + REST API: FEATURE MISSING (saaf)
 Max me agent-zero jaisa webui (browser UI, chat branching, agent editor, plugin manager) aur REST/ACP external API ABHI NAHI hai. Ye engine-glue thi, round 7 me reference code delete ho gayi (_a0_connector, _a0_acp, ui_bundler, helpers/api glue).
-Plan: REST API pehle - round 13 (Jan 2), gateway ke upar HTTP layer auth token ke saath. Minimal webui uske baad - round 14+ (Jan 3+). Tab tak ye features missing rahenge; ye backlog ka sabse bada gap hai.
+REST API round 11 (Dec 27) me land ho gayi: gateway/rest_api.py — external HTTP layer agent-zero helpers/api.py ke token pattern pe (X-API-KEY / Bearer, MAX_REST_TOKEN env; token unset to 503 disabled, loopback bind default), /health (no auth), /status, /message (AIAgent lazy init + run_conversation). Tests: tests/test_rest_api.py 9/9 (auth 401/503, body validation, mocked agent). Suite 350 passed. Bacha: REST ko gateway listener me mount karna + webui (r14+).
 
 ## 4) node_stack/src port-verification map (hissa 1, 2026-12-27)
 
